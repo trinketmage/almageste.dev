@@ -1,0 +1,87 @@
+---
+title: Kessler syndrome
+description: A chain reaction in orbit, in which satellites collide, their fragments cause more collisions, and debris builds up faster than the air can clear it.
+aliases: [Kessler effect, collisional cascading, ablation cascade]
+wikipedia: https://en.wikipedia.org/wiki/Kessler_syndrome
+domains: [space, habitats]
+related: [stuck-on-earth]
+---
+
+import { Code } from '@astrojs/starlight/components';
+import { average, breakup, critical, LIFETIME } from '../../../lib/kessler';
+import { region } from '../../../lib/region';
+import source from '../../../lib/kessler.ts?raw';
+
+export const round = (value) => value.toLocaleString('en-GB', { maximumSignificantDigits: 2 });
+export const heights = Object.keys(LIFETIME).map(Number).map((height) => ({ height, ...average({ height, satellites: 3000, removed: 0 }) }));
+
+On 10 February 2009, two satellites met 789 km above Siberia at more than 11 km/s. One was Iridium 33, which was working. The other was Kosmos 2251, a dead Russian satellite. A forecast had them missing each other by 584 m.[^celestrak] They left 2,371 pieces large enough to be catalogued, and in 2022 more than half were still in orbit.[^history] Any one of them can put another satellite out of action.
+
+Donald Kessler and Burton Cour-Palais had described where this leads in 1978. Past a certain number of objects, collisions make fragments faster than the air can clear them, and the fragments cause more collisions.[^kessler78] John Gabbard, who kept a record of satellite breakups at NORAD, gave it Kessler's name.[^kessler09]
+
+[Stuck on Earth](/stuck-on-earth/) plays the chain reaction in 3D, and asks what it would mean for living in space.
+
+## Why it feeds on itself
+
+Satellites on crossing orbits behave much like the molecules of a gas. In a layer of volume $V$, $S$ satellites of cross-section $A$ that meet at speed $v$ collide with each other, and with $F$ fragments, at a yearly rate of
+
+$$
+\frac{v}{V}\left(4A\,\frac{S(S-1)}{2} + p\,A\,S\,F\right)
+$$
+
+Here $p$ is the share of fragments heavy enough to break up a satellite, about one in six. The first term grows with the square of the number of satellites: twice as many means four times the collisions.
+
+<Code code={region(source, 'rates')} lang="ts" title="Collisions per year" />
+
+NASA's breakup model gives the number of pieces. Two satellites of one tonne leave about {round(breakup(2000, 0.1))} fragments over 10 cm.[^breakup]
+
+<Code code={region(source, 'breakup')} lang="ts" title="Fragments from a collision" />
+
+## The critical number
+
+What follows works like an epidemic. If the fragments of one collision cause, on average, less than one other before they fall, the chain dies out. If they cause more than one, it grows. The number of satellites where it tips over is
+
+$$
+S_c = \frac{V}{n\,p\,A\,v\,L}
+$$
+
+with $n$ the fragments from one collision and $L$ the years they stay up.
+
+That time depends on height, because the air thins out quickly. NASA gives several years below 600 km, centuries at 800 km, and 1,000 years or more above 1,000 km.[^nasa] The table starts with 3,000 satellites at each height and averages 100 runs.
+
+<table>
+	<thead>
+		<tr><th>Height</th><th>Fragments stay</th><th>Critical number</th><th>Collisions in 200 years</th><th>Fragments over 10 cm at the end</th></tr>
+	</thead>
+	<tbody>
+		{heights.map(({ height, collisions, fragments }) => (
+			<tr>
+				<td>{height.toLocaleString('en-GB')} km</td>
+				<td>{LIFETIME[height].toLocaleString('en-GB')} years</td>
+				<td>{round(critical(height))}</td>
+				<td>{round(collisions)}</td>
+				<td>{round(fragments)}</td>
+			</tr>
+		))}
+	</tbody>
+</table>
+
+The chain is slow. Kessler himself wrote that he never meant a cascade over days or months.[^kessler09]
+
+## What this model leaves out
+
+- **Steering.** Working satellites dodge. Here nobody does, as if every satellite were dead, so there are more collisions than in reality.
+- **Variety.** All satellites weigh one tonne and show 10 m². Real ones, and the rocket stages left with them, range from a few kilograms to several tonnes.
+- **Crowded orbits.** The layer is filled evenly. Real satellites gather at a few heights and cross near the poles.
+- **Light and heavy fragments.** All of them stay up for the same time on average. Real ones fall sooner if they are light for their size, and when the Sun is active.
+- **Surprises.** For the 1.5 tonnes that collided in 2009, the breakup formula gives about {round(breakup(1456, 0.1))} pieces, half of what was catalogued.
+
+Experts do not agree on the pace either. NASA's models show steady growth overall over the next 200 years, and a runaway only at some heights.[^aiaa]
+
+[^celestrak]: [Iridium 33/Cosmos 2251 Collision](https://web.archive.org/web/20090317043727/http://celestrak.com/events/collision.asp), CelesTrak, 2009.
+[^history]: Phillip Anz-Meador, John Opiela and Jer-Chyi Liou, [History of on-orbit satellite fragmentations, 16th edition](https://orbitaldebris.jsc.nasa.gov/library/hoosf_16e.pdf), NASA, 2022.
+[^kessler78]: Donald J. Kessler and Burton G. Cour-Palais, [Collision frequency of artificial satellites: The creation of a debris belt](https://doi.org/10.1029/JA083iA06p02637), Journal of Geophysical Research 83(A6), 1978.
+[^kessler09]: Donald J. Kessler, [The Kessler Syndrome](https://aquarid.physics.uwo.ca/kessler/KesSym.html), 2009.
+[^breakup]: N. L. Johnson and others, [NASA's new breakup model of EVOLVE 4.0](https://doi.org/10.1016/S0273-1177(01)00423-9), Advances in Space Research 28(9), 2001. The share of heavy fragments follows from the same model.
+[^nasa]: [Frequently asked questions](https://orbitaldebris.jsc.nasa.gov/faq/), NASA Orbital Debris Program Office. The average impact speed of 10 km/s used here is from the same page.
+[^aiaa]: Jon Kelvey, [Understanding the misunderstood Kessler Syndrome](https://aerospaceamerica.aiaa.org/features/understanding-the-misunderstood-kessler-syndrome/), Aerospace America, March 2024.

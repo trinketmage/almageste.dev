@@ -1,0 +1,106 @@
+---
+title: Stuck on Earth
+description: Living in space needs orbits where things can stay. Debris could take them from us for a thousand years.
+domains: [habitats, space]
+related: [encyclopedia/kessler-syndrome]
+---
+
+import Kessler from '../../components/Kessler.astro';
+import { average, breakup, hits, SHIP, STATION } from '../../lib/kessler';
+
+export const round = (value, digits = 2) => value.toLocaleString('en-GB', { maximumSignificantDigits: digits });
+export const layer = { height: 800, satellites: 3000, removed: 0 };
+export const end = average(layer);
+export const cleaned = average({ ...layer, removed: 10 });
+export const smaller = breakup(1000, 0.01) / breakup(1000, 0.1);
+export const met = (fragments, { area, years }) => hits(fragments, 800, area, years);
+export const depot = { area: SHIP.area, years: 200 / 365.25 };
+
+The road away from Earth has a stop on the way. NASA's plan for its next Moon landings puts a fuel depot in low orbit, then sends more than ten tankers to fill it, starting more than 200 days before the crew launches.[^oig] Space stations fly in low orbit too. Living further out starts there, a few hundred kilometres up, in a place where things have to be able to stay.
+
+A chain of collisions could take that place away. It is called the Kessler syndrome: satellites collide, their fragments hit other satellites, and debris builds up faster than the air can clear it.
+
+:::danger[We could be stuck on Earth]
+Above 1,000 km, debris stays up for 1,000 years or more.[^nasa] Nobody alive today, and none of their grandchildren, would see a belt of fragments there clear by itself.
+
+A ship could still dash through it. What we could lose is everything that has to stay: satellites, stations, depots and shipyards. A species that can visit space but cannot live there is, in practice, stuck on Earth.
+:::
+
+This article was inspired by the video [End of Space – Creating a Prison for Humanity](https://www.youtube.com/watch?v=yS1ibDImAYU), by Kurzgesagt – In a Nutshell.
+
+## Watch an orbit close
+
+Each blue dot is a satellite, and each red dot stands for ten fragments. Press Play to run 200 years in 50 seconds. The last figure is for a space station at the same height: how many pieces over 1 cm would hit it in a year.
+
+<Kessler />
+
+A collision starts as a point. The fragments leave at slightly different speeds, so the point stretches into a ring. Their orbits then turn at different rates, and the ring opens into a shell around the whole Earth. After that, nothing at this height is out of reach.
+
+Two things to try:
+
+- **Lower the height to 550 km.** Collisions still happen, but the air clears each cloud within a few years.
+- **Remove 10 satellites a year.** At 800 km this cuts the hits on the station from about {round(met(end.fragments * smaller, STATION))} a year to about {round(met(cleaned.fragments * smaller, STATION), 1)}, on average over 100 runs.
+
+## What a home in orbit can take
+
+The International Space Station is the most heavily shielded spacecraft ever flown. It has two defences, and there is a gap between them.[^nasa]
+
+<table>
+	<thead>
+		<tr><th>Size of the piece</th><th>Defence today</th><th>Hits in a year, at the end of the simulation</th></tr>
+	</thead>
+	<tbody>
+		<tr><td>Under 1 cm</td><td>Shields stop it</td><td>Not counted</td></tr>
+		<tr><td>1 to 10 cm</td><td>None: too large for the shields, too small to be tracked</td><td>{round(met(end.fragments * (smaller - 1), STATION))}</td></tr>
+		<tr><td>Over 10 cm</td><td>It is tracked, and the station moves out of the way</td><td>{round(met(end.fragments, STATION), 1)} if it did not move</td></tr>
+	</tbody>
+</table>
+
+The station has moved out of the way 41 times since 1999. Today the pieces in the gap are a slight risk, says NASA. In the simulation they become a certainty, about twice a month, at ten times the speed of a rifle bullet.
+
+Thicker walls will not easily close the gap. A piece ten times wider weighs a thousand times more, and hits with a thousand times the energy.
+
+## Passing through, waiting, staying
+
+So could anyone still leave? It depends on how long they have to be there. This is the same layer after 200 years, and the pieces over 1 cm that would hit something in it:
+
+<table>
+	<thead>
+		<tr><th></th><th>Time in the layer</th><th>Hits to expect</th></tr>
+	</thead>
+	<tbody>
+		<tr><td>A ship on its way out</td><td>2 minutes</td><td>1 chance in {round(1 / met(end.fragments * smaller, SHIP), 1)}</td></tr>
+		<tr><td>A depot being filled for the Moon</td><td>200 days</td><td>{round(met(end.fragments * smaller, depot))}</td></tr>
+		<tr><td>A space station</td><td>1 year</td><td>{round(met(end.fragments * smaller, STATION))}</td></tr>
+	</tbody>
+</table>
+
+The way out is not walled off. Richard Linares, who models debris at MIT, says the same: people would not be “locked in”, because a crew bound for deep space crosses these heights so quickly.[^aiaa]
+
+But a ship that cannot refuel in orbit has to carry everything from the ground, and a base on the Moon or Mars lives on regular deliveries. Without a place to wait, each departure becomes a single leap, as Apollo's were. Six of those landed on the Moon, and nobody has lived there.
+
+## How long is forever?
+
+It depends on height again. Stations fly low today, near 400 km, where the air still clears debris within years. But fragments sinking from higher up have to pass through on their way down, and the supply would last for centuries.
+
+“Forever” is too strong for physics, since even the highest of these fragments do come down. For us, a thousand years is not much different.
+
+## Keeping the way open
+
+Debris would keep growing even if nothing more were launched, says the European Space Agency. It wants removal missions to start soon, “to keep the final frontier of space open to the generations to come”.[^esa] Three things help:
+
+- **Leave when the work is done.** Satellites licensed in the United States that end their mission in low orbit now have five years to come down. The earlier guideline was 25.[^fcc]
+- **Bring down what is already dead.** Every large object removed is one that cannot turn into a thousand fragments.
+- **Live low.** Below 600 km the air does the cleaning. A habitat there needs fuel to stay up, and in exchange its surroundings repair themselves.
+
+An orbit is part of our habitat, like a river or a harbour. It can be used up, and this one can take a thousand years to grow back.
+
+## How far to trust the figures
+
+The simulation has one layer of identical satellites, and none of them steers away, so it has more collisions than reality. The number of small pieces follows from NASA's formula for a breakup, and real ones fall sooner than large ones. The ship and the depot show 100 m², the station 1,000 m². Use it to see how the chain works, not to predict a date. The [Kessler syndrome](/encyclopedia/kessler-syndrome/) page has the formulas, the code and what the model leaves out.
+
+[^oig]: [NASA's Management of the Human Landing System Contracts](https://oig.nasa.gov/wp-content/uploads/2026/03/final-report-ig-26-004-nasas-management-of-the-human-landing-system-contracts.pdf), NASA Office of Inspector General, March 2026.
+[^nasa]: [Frequently asked questions](https://orbitaldebris.jsc.nasa.gov/faq/), NASA Orbital Debris Program Office.
+[^aiaa]: Jon Kelvey, [Understanding the misunderstood Kessler Syndrome](https://aerospaceamerica.aiaa.org/features/understanding-the-misunderstood-kessler-syndrome/), Aerospace America, March 2024.
+[^esa]: [ESA Space Environment Report 2026](https://www.esa.int/articles/esa-space-environment-report-2026), European Space Agency, September 2026.
+[^fcc]: Federal Communications Commission, [Space Innovation; Mitigation of Orbital Debris in the New Space Age](https://www.federalregister.gov/documents/2024/08/09/2024-17093/space-innovation-mitigation-of-orbital-debris-in-the-new-space-age), Federal Register, 2024.

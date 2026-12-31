@@ -69,4 +69,6 @@ English addresses do not change. Pages without a translation show the English te
 
 Star positions come from the Hipparcos catalogue (ESA, 1997), through [d3-celestial](https://github.com/ofrohn/d3-celestial) by Olaf Frohn ([BSD licence](public/licenses/d3-celestial.txt)). `node scripts/stars.mjs` regenerates `src/data/stars.json`.
 
+The coastlines in Stuck on Earth come from [Natural Earth](https://www.naturalearthdata.com), which is in the public domain. `node scripts/coast.mjs` regenerates `src/data/coast.json`.
+
 The model on the Orrery page is [The Orrery](https://sketchfab.com/3d-models/the-orrery-3f9ba062d53c43a8b019b5d0ad063c81) by Amatsukast, under [CC BY-NC-SA 4.0](public/licenses/orrery.txt): it may only be used while the site is not commercial. The motions of the planets come from [JPL's approximate elements](https://ssd.jpl.nasa.gov/planets/approx_pos.html).
