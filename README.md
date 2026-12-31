@@ -1,6 +1,6 @@
 # Almageste
 
-An encyclopedia of mathematics, code, space and habitats, worked out in the browser. Published at [almageste.dev](https://almageste.dev).
+An interactive encyclopedia of mathematics, code, astronomy, space and habitats. Published at [almageste.dev](https://almageste.dev).
 
 Built with [Astro](https://astro.build) and [Starlight](https://starlight.astro.build). Formulas are rendered by KaTeX at build time. Interactive demos use Three.js and load only when they come on screen.
 

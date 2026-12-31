@@ -3,7 +3,7 @@
   "type": "module",
   "version": "0.0.1",
   "private": true,
-  "description": "An encyclopedia of mathematics, code, space and habitats",
+  "description": "An interactive encyclopedia of mathematics, code, astronomy, space and habitats",
   "engines": {
     "node": ">=22.23.4"
   },

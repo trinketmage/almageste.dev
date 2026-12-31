@@ -22,7 +22,7 @@ export default defineConfig({
 	integrations: [
 		starlight({
 			title: 'Almageste',
-			description: 'An encyclopedia of mathematics, code, space and habitats, worked out in the browser.',
+			description: 'An interactive encyclopedia of mathematics, code, astronomy, space and habitats.',
 			locales,
 			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/trinketmage/almageste.dev' }],
 			// The sidebar is built from each article's domains, not from folders
