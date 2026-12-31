@@ -1,0 +1,107 @@
+---
+title: Quaternions in stellar navigation
+description: Why spacecraft and game cameras store their orientation as four numbers, and what goes wrong with angles.
+domains: [core, space]
+---
+
+import { Code } from '@astrojs/starlight/components';
+import StarTracker from '../../components/StarTracker.astro';
+import { region } from '../../lib/region';
+import source from '../../lib/attitude.ts?raw';
+
+Two numbers place a star in the sky: its right ascension $\alpha$, which works like a longitude, and its declination $\delta$, which works like a latitude. A telescope needs the same two numbers to point at it.
+
+It is tempting to steer with them as well, turning both angles steadily from one star to the next. Near the poles that breaks down. Spacecraft and 3D engines get around it in the same way: they store an orientation as four numbers, a unit quaternion.
+
+## Where angles fail
+
+The two angles give a direction as a vector of length 1:
+
+$$
+\mathbf{d} = (\cos\delta\cos\alpha,\ \cos\delta\sin\alpha,\ \sin\delta)
+$$
+
+At the pole $\delta$ is 90°, so $\cos\delta$ is zero and $\alpha$ drops out. Every right ascension points to the same place. Close to the pole, a small movement across the sky needs a large change of right ascension.
+
+Suppose a telescope follows a great circle at one degree per second, and the highest declination on that circle is $\delta_{\max}$. Its right ascension then has to turn at
+
+$$
+\dot\alpha = \frac{\cos\delta_{\max}}{\cos^2\delta}
+$$
+
+degrees per second. The rate peaks at the highest point, where it equals $1/\cos\delta_{\max}$. The direct route from Vega to Capella climbs to 79.3°, so the peak is 5.4 times the speed of the telescope. A route straight over the pole would need an infinite rate.
+
+This is gimbal lock, and it happens to real gimbals. Apollo's guidance platform had three of them. In the lunar module, the computer flashed a warning at 70° and froze the platform at 85°. About two hours after the Apollo 11 landing, Michael Collins, flying the command module, asked Houston: “How about sending me a fourth gimbal for Christmas.”[^alsj]
+
+## An axis and an angle
+
+Any orientation can be reached from any other by a single turn: an angle $\theta$ about some axis $\mathbf{n}$. A quaternion stores that turn directly.
+
+$$
+q = \left(\cos\tfrac{\theta}{2},\ \mathbf{n}\sin\tfrac{\theta}{2}\right)
+$$
+
+To turn a vector $\mathbf{v}$, multiply it on both sides: $\mathbf{v}' = q\,\mathbf{v}\,q^*$, where $q^*$ is $q$ with its axis reversed. Since $q$ acts twice, it carries half the angle.
+
+<Code code={region(source, 'multiply')} lang="ts" title="Multiply" />
+
+<Code code={region(source, 'rotate')} lang="ts" title="Rotate a vector" />
+
+The four numbers are bound by one rule, that their squares add up to 1. In exchange, no direction is special: a turn over the pole is computed like any other.
+
+## From one star to another
+
+Take the directions $\mathbf{a}$ and $\mathbf{b}$ of two stars. Their cross product gives the axis of the shortest turn, and their dot product gives the cosine of its angle. The half-angle formulas then remove the trigonometry:
+
+$$
+q = \frac{(1 + \mathbf{a}\cdot\mathbf{b},\ \mathbf{a}\times\mathbf{b})}{\lVert(1 + \mathbf{a}\cdot\mathbf{b},\ \mathbf{a}\times\mathbf{b})\rVert}
+$$
+
+<Code code={region(source, 'between')} lang="ts" title="Shortest turn" />
+
+From Vega to Capella this gives $(0.686,\ -0.715,\ -0.006,\ 0.135)$, a turn of 93.3°.
+
+To make the turn at a steady speed, interpolate along the arc between two quaternions. Ken Shoemake brought this method, called slerp, to computer animation in 1985.[^shoemake]
+
+$$
+\operatorname{slerp}(q_0, q_1, t) = \frac{\sin((1-t)\,\Omega)}{\sin\Omega}\,q_0 + \frac{\sin(t\,\Omega)}{\sin\Omega}\,q_1,
+\qquad \cos\Omega = q_0\cdot q_1
+$$
+
+<Code code={region(source, 'slerp')} lang="ts" title="Slerp" />
+
+## Compare the two routes
+
+The spacecraft below turns its telescope from one star to another. The red route is the quaternion turn. The blue route is a mount that advances right ascension and declination evenly.
+
+<StarTracker from="Vega" to="Capella" />
+
+Try Caph to Dubhe. The direct route is 58.4° long and passes within 5° of the pole, so a mount following it would have to spin 12.5 times faster than the telescope. The mount's own route avoids the pole but is 80.7° long. Between Sirius and Rigel, which are close together and far from the poles, the two routes are almost the same.
+
+## The same mathematics in a game
+
+| | Spacecraft | 3D engine |
+| --- | --- | --- |
+| What is stored | The attitude, often measured by a star tracker that matches a photo of the sky to a catalogue | The orientation of a camera, a bone or an object |
+| Going from one to another | A slew about one axis | A slerp between two keyframes |
+| Between two known states | Adds up the rates of the gyroscopes | Adds up the angular velocity, frame by frame |
+| Rounding errors | Divide by the length to get back to 1 | The same |
+
+The third row is one equation in both cases, with $\boldsymbol\omega$ the turning rate measured in the body's own axes:
+
+$$
+\dot q = \tfrac{1}{2}\,q\,(0, \boldsymbol\omega)
+$$
+
+## What to watch for
+
+- **Order of the components.** This page writes $w$ first. three.js and glTF store it last, as $x, y, z, w$. Mixing the two gives a valid quaternion for the wrong orientation.
+- **Direction of the turn.** Here $q$ carries body axes to sky axes. Some systems store the inverse.
+- **Two names for one orientation.** $q$ and $-q$ are the same attitude. Before interpolating, flip one if their dot product is negative, or the turn goes the long way round.
+- **Roll.** The shortest turn puts the telescope on the star with whatever roll results. If the solar panels must also face the Sun, build the full target attitude and slerp to that. The telescope then usually leaves the great circle.
+- **Opposite directions.** When $\mathbf{b} = -\mathbf{a}$, every perpendicular axis is equally short and the formula above divides by zero. The code picks one.
+- **Shortest is not fastest.** Turning about a single axis covers the smallest angle, but with limited torque it generally does not take the least time.[^bilimoria]
+
+[^alsj]: Eric M. Jones and Paul Fjeld, [Gimbal Angles, Gimbal Lock, and a Fourth Gimbal for Christmas](https://apollojournals.org/alsj/gimbals.html), Apollo Lunar Surface Journal.
+[^shoemake]: Ken Shoemake, [Animating rotation with quaternion curves](https://doi.org/10.1145/325165.325242), ACM SIGGRAPH Computer Graphics 19(3), 1985.
+[^bilimoria]: Karl D. Bilimoria and Bong Wie, [Time-optimal three-axis reorientation of a rigid spacecraft](https://doi.org/10.2514/3.21030), Journal of Guidance, Control, and Dynamics 16(3), 1993.

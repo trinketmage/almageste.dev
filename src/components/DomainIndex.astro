@@ -1,0 +1,84 @@
+---
+import { DOMAINS } from '../domains';
+import { getArticles } from '../lib/articles';
+
+const { t } = Astro.locals;
+const articles = await getArticles(Astro.locals.starlightRoute.locale);
+---
+
+<div class="domains not-content">
+	{DOMAINS.map((domain) => {
+		const list = articles.filter((article) => article.domains.includes(domain));
+		return (
+			<section id={domain}>
+				<div>
+					<h2>{t(`domain.${domain}`)}</h2>
+					<p>{t(`domain.${domain}.about`)}</p>
+				</div>
+				{list.length ? (
+					<ul>
+						{list.map(({ title, description, href }) => (
+							<li>
+								<a href={href}>{title}</a>
+								{description && <p>{description}</p>}
+							</li>
+						))}
+					</ul>
+				) : (
+					<p class="empty">{t('domains.empty')}</p>
+				)}
+			</section>
+		);
+	})}
+</div>
+
+<style>
+	section {
+		display: grid;
+		gap: 1rem 3rem;
+		padding-block: 2rem;
+		border-top: 1px solid var(--sl-color-hairline-light);
+		scroll-margin-top: calc(var(--sl-nav-height) + 1rem);
+	}
+	h2 {
+		font-size: 1.75rem;
+		font-weight: 500;
+		line-height: 1.15;
+		color: var(--sl-color-white);
+	}
+	p {
+		margin-top: 0.4rem;
+		max-width: 38ch;
+		line-height: 1.45;
+	}
+	ul {
+		display: grid;
+		gap: 1.25rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	a {
+		font-size: 1.4rem;
+		line-height: 1.25;
+		color: var(--sl-color-text-accent);
+		text-underline-offset: 0.2em;
+		text-decoration-thickness: 1px;
+	}
+	a:hover {
+		color: var(--sl-color-white);
+	}
+	li p {
+		max-width: 52ch;
+	}
+	.empty {
+		margin-top: 0.3rem;
+		font-style: italic;
+		color: var(--sl-color-gray-3);
+	}
+	@media (min-width: 50rem) {
+		section {
+			grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+		}
+	}
+</style>

@@ -1,0 +1,118 @@
+---
+/** The sky on the plane of the equator, drawn at build time: no script, no canvas. */
+import { star } from '../data/named-stars';
+import stars from '../data/stars.json';
+import { RIM } from '../lib/chart';
+
+const SIZE = 1000;
+const RADIUS = 440;
+const RAD = Math.PI / 180;
+
+/** Azimuthal equidistant projection, right ascension running anticlockwise as in the sky */
+const place = (ra: number, dec: number) => {
+	const r = (RADIUS * (90 - dec)) / (90 - RIM);
+	const angle = (ra + 90) * RAD;
+	return [SIZE / 2 + r * Math.cos(angle), SIZE / 2 - r * Math.sin(angle)].map((c) => Number(c.toFixed(1)));
+};
+
+// One path per class of brightness; zero-length strokes with round caps make the discs
+const classes = [0.5, 1.5, 2.5, 3.5, 4.6];
+const discs = classes.map((limit, i) => ({
+	width: [15, 11, 7.5, 5, 3][i],
+	d: stars
+		.filter(([, , dec, mag]) => dec > RIM && mag < limit && mag >= (classes[i - 1] ?? -9))
+		.map(([, ra, dec]) => `M${place(ra, dec).join(' ')}h0`)
+		.join(''),
+}));
+
+const circles = [60, 30, 0, RIM].map((dec) => (RADIUS * (90 - dec)) / (90 - RIM));
+const hours = Array.from({ length: 12 }, (_, i) => i * 2);
+
+const OBLIQUITY = 23.4393 * RAD;
+const ecliptic = Array.from({ length: 120 }, (_, i) => {
+	const l = i * 3 * RAD;
+	const ra = Math.atan2(Math.cos(OBLIQUITY) * Math.sin(l), Math.cos(l)) / RAD;
+	return place(ra, Math.asin(Math.sin(OBLIQUITY) * Math.sin(l)) / RAD).join(' ');
+});
+
+const names = ['Vega', 'Capella', 'Polaris', 'Arcturus', 'Deneb', 'Altair', 'Sirius', 'Betelgeuse', 'Rigel', 'Regulus', 'Spica', 'Aldebaran'];
+const MINOR = ['Aldebaran', 'Rigel', 'Deneb']; // left out on small screens, where names would collide
+---
+
+<svg viewBox={`0 0 ${SIZE} ${SIZE}`} role="img" aria-label={Astro.locals.t('chart.label')}>
+	<g class="grid">
+		{hours.map((h) => {
+			const [x1, y1] = place(h * 15, 80);
+			const [x2, y2] = place(h * 15, RIM);
+			return <line {x1} {y1} {x2} {y2} />;
+		})}
+		{circles.map((r) => <circle cx={SIZE / 2} cy={SIZE / 2} {r} class:list={{ equator: r === circles[2] }} />)}
+	</g>
+	<path class="ecliptic" d={`M${ecliptic.join('L')}Z`} />
+	<g class="stars">{discs.map(({ width, d }) => <path {d} stroke-width={width} />)}</g>
+	<g class="labels">
+		{hours.map((h) => {
+			const [x, y] = place(h * 15, RIM - 9);
+			return <text {x} {y} class="hour">{h}h</text>;
+		})}
+		{names.map((name) => {
+			const { ra, dec } = star(name);
+			const [x, y] = place(ra, dec);
+			return <text x={x + 13} y={y - 9} class:list={['name', { minor: MINOR.includes(name) }]}>{name}</text>;
+		})}
+	</g>
+</svg>
+
+<style>
+	svg {
+		display: block;
+		width: 100%;
+		height: auto;
+		fill: none;
+	}
+	.grid {
+		stroke: var(--alm-grid);
+		stroke-width: 1;
+	}
+	.equator {
+		stroke-width: 2;
+	}
+	.ecliptic {
+		stroke: var(--sl-color-accent);
+		stroke-width: 1.75;
+		stroke-dasharray: 9 7;
+	}
+	.stars {
+		stroke: var(--alm-star);
+		stroke-linecap: round;
+	}
+	text {
+		font-family: var(--sl-font-mono);
+		font-size: 17px;
+		fill: var(--sl-color-gray-3);
+	}
+	.hour {
+		text-anchor: middle;
+		dominant-baseline: central;
+	}
+	.name {
+		font-family: var(--sl-font);
+		font-style: italic;
+		font-size: 25px;
+		fill: var(--sl-color-gray-1);
+		paint-order: stroke;
+		stroke: var(--sl-color-bg);
+		stroke-width: 5px;
+	}
+	@media (max-width: 40rem) {
+		.hour {
+			font-size: 28px;
+		}
+		.name {
+			font-size: 40px;
+		}
+		.minor {
+			display: none;
+		}
+	}
+</style>

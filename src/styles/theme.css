@@ -1,0 +1,117 @@
+/*
+ * Night ink, vellum lettering, and minium: the red lead scribes used for rubrics.
+ * Serif for reading, monospace for code, numbers and controls, KaTeX's own faces for formulas.
+ */
+:root {
+	--sl-font: 'EB Garamond Variable', 'EB Garamond', Georgia, serif;
+	--sl-font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+	--sl-color-white: #f3eee2;
+	--sl-color-gray-1: #dedbd3;
+	--sl-color-gray-2: #c3c4c6;
+	--sl-color-gray-3: #8f98ab;
+	--sl-color-gray-4: #56617a;
+	--sl-color-gray-5: #2a3550;
+	--sl-color-gray-6: #162038;
+	--sl-color-black: #0c1424;
+	--sl-color-accent-low: #3a1c1a;
+	--sl-color-accent: #ec6a4c;
+	--sl-color-accent-high: #f79a80;
+	--sl-color-bg-nav: var(--sl-color-black);
+	--sl-color-bg-sidebar: var(--sl-color-black);
+
+	--alm-grid: #2c3a5a;
+	--alm-star: #f3eee2;
+	--alm-control-hover: #3b4a6c;
+
+	--sl-text-body: 1.25rem;
+	--sl-line-height: 1.55;
+	--sl-content-width: 44rem;
+	--sl-text-h2: 2rem;
+	--sl-text-h3: 1.6rem;
+}
+
+:root[data-theme='light'] {
+	--sl-color-white: #121b30;
+	--sl-color-gray-1: #1f2940;
+	--sl-color-gray-2: #323c54;
+	--sl-color-gray-3: #59637a;
+	--sl-color-gray-4: #8a93a6;
+	--sl-color-gray-5: #c2c8d4;
+	--sl-color-gray-6: #e3e7ee;
+	--sl-color-gray-7: #eef1f5;
+	--sl-color-black: #f7f8fa;
+	--sl-color-accent-low: #f8ddd6;
+	--sl-color-accent: #b23a1d;
+	--sl-color-accent-high: #7d2612;
+	--sl-color-bg-nav: var(--sl-color-black);
+
+	--alm-grid: #c2cbdb;
+	--alm-star: #121b30;
+	--alm-control-hover: #aab3c4;
+}
+
+/* Garamond is small on the body, so the interface text steps up with it */
+.sidebar-content,
+.right-sidebar,
+mobile-starlight-toc {
+	--sl-text-sm: 1.0625rem;
+	--sl-text-xs: 1rem;
+}
+
+/* An article shows under each of its domains, so the current one is marked quietly */
+.sidebar-content a[aria-current='page'],
+.sidebar-content a[aria-current='page']:is(:hover, :focus) {
+	font-weight: 400;
+	color: var(--sl-color-text-accent);
+	background: none;
+}
+
+.site-title {
+	font-weight: 500;
+	letter-spacing: -0.01em;
+	color: var(--sl-color-white);
+}
+
+.sl-markdown-content {
+	font-size: var(--sl-text-body);
+}
+
+.sl-markdown-content :is(h2, h3, h4):not(:where(.not-content *)) {
+	font-weight: 500;
+	letter-spacing: -0.01em;
+}
+
+.sl-markdown-content :is(h2, h3):not(:where(.not-content *)) {
+	margin-top: 2.25em;
+}
+
+.sl-markdown-content a:not(:where(.not-content *)) {
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+}
+
+.sl-markdown-content :is(code):not(pre code) {
+	font-size: 0.8em;
+}
+
+.sl-markdown-content table:not(:where(.not-content *)) {
+	font-size: 1.125rem;
+	line-height: 1.4;
+}
+
+.katex {
+	font-size: 1.08em;
+}
+
+/* Long formulas scroll on their own instead of widening the page */
+.katex-display {
+	overflow-x: auto;
+	overflow-y: hidden;
+	padding-block: 0.4rem;
+}
+
+::selection {
+	background: var(--sl-color-accent);
+	color: var(--sl-color-black);
+}

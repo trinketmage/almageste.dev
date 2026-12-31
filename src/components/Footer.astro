@@ -1,0 +1,36 @@
+---
+import Default from '@astrojs/starlight/components/Footer.astro';
+import { getNamed } from '../lib/articles';
+
+const { entry, locale } = Astro.locals.starlightRoute;
+const related = await getNamed(entry.data.related, entry.id, locale);
+---
+
+{related.length > 0 && (
+	<nav aria-labelledby="related">
+		<h2 id="related">{Astro.locals.t('article.related')}</h2>
+		<ul>{related.map(({ title, href }) => <li><a {href}>{title}</a></li>)}</ul>
+	</nav>
+)}
+<Default />
+
+<style>
+	nav {
+		margin-top: 3rem;
+		padding-top: 1.5rem;
+		border-top: 1px solid var(--sl-color-hairline-light);
+	}
+	h2 {
+		font-size: 1.5rem;
+		font-weight: 500;
+		color: var(--sl-color-white);
+	}
+	ul {
+		margin: 0.5rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+	a {
+		color: var(--sl-color-text-accent);
+	}
+</style>

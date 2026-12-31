@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://almageste.dev/sitemap-index.xml

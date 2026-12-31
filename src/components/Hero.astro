@@ -1,0 +1,73 @@
+---
+/** Home page opening: the title beside the star chart. */
+import stars from '../data/stars.json';
+import { RIM } from '../lib/chart';
+import StarChart from './StarChart.astro';
+
+const { data } = Astro.locals.starlightRoute.entry;
+const count = stars.filter(([, , dec]) => dec > RIM).length.toLocaleString(Astro.locals.starlightRoute.lang);
+const { title = data.title, tagline, actions = [] } = data.hero ?? {};
+---
+
+<div class="opening">
+	<div class="words">
+		<h1 id="_top" data-page-title>{title}</h1>
+		{tagline && <p class="tagline">{tagline}</p>}
+		{actions.map(({ link, text }) => <a class="action" href={link}>{text}</a>)}
+	</div>
+	<figure>
+		<StarChart />
+		<figcaption>{Astro.locals.t('chart.caption', { count })}</figcaption>
+	</figure>
+</div>
+
+<style>
+	.opening {
+		display: grid;
+		gap: 2rem;
+		padding-block: 1.5rem 3rem;
+	}
+	h1 {
+		font-size: clamp(3.25rem, 2rem + 6vw, 6.5rem);
+		font-weight: 400;
+		line-height: 0.95;
+		letter-spacing: -0.025em;
+		color: var(--sl-color-white);
+	}
+	.tagline {
+		margin-top: 1.5rem;
+		max-width: 26ch;
+		font-size: clamp(1.4rem, 1.2rem + 0.8vw, 1.8rem);
+		line-height: 1.35;
+		text-wrap: balance;
+	}
+	.action {
+		display: inline-block;
+		margin-top: 2rem;
+		padding-block: 0.35rem;
+		font-size: 1.3rem;
+		color: var(--sl-color-text-accent);
+		text-underline-offset: 0.25em;
+		text-decoration-thickness: 1px;
+	}
+	.action:hover {
+		color: var(--sl-color-white);
+	}
+	figure {
+		margin: 0;
+	}
+	figcaption {
+		margin: 0.75rem auto 0;
+		max-width: 34rem;
+		font-size: var(--sl-text-sm);
+		line-height: 1.5;
+		color: var(--sl-color-gray-3);
+	}
+	@media (min-width: 60rem) {
+		.opening {
+			grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+			align-items: center;
+			gap: 3rem;
+		}
+	}
+</style>

@@ -1,0 +1,16 @@
+{
+	"domain.core": "Formal & Digital Core",
+	"domain.core.about": "Linear algebra, calculus, graphs, algorithms and simulation: the formulas and code the other domains use.",
+	"domain.aesthetics": "Computational Aesthetics",
+	"domain.aesthetics.about": "Shaders, noise, procedural generation and particle systems: ideas made visible.",
+	"domain.space": "Kinematics & The Void",
+	"domain.space.about": "Orbits, propulsion, reference frames and finding your way by the stars.",
+	"domain.habitats": "Habitats & Stewardship",
+	"domain.habitats.about": "Closed-loop life support, energy, cities, and property on Earth and beyond it.",
+	"domains.title": "Domains",
+	"domains.empty": "No articles yet",
+	"article.prerequisites": "Read first",
+	"article.related": "Related articles",
+	"chart.caption": "The {{count}} stars brighter than magnitude 4.6 north of declination −40°, with the north celestial pole at the centre. The dashed circle is the ecliptic, the Sun’s path. Ptolemy’s Almagest listed 1,022 stars.",
+	"chart.label": "Star chart centred on the north celestial pole"
+}

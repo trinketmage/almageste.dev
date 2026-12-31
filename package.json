@@ -1,0 +1,38 @@
+{
+  "name": "almageste",
+  "type": "module",
+  "version": "0.0.1",
+  "private": true,
+  "description": "An encyclopedia of mathematics, code, space and habitats",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "node --test tests/*.test.ts",
+    "ci": "npm run check && npm test && npm run build",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "^7.4.0",
+    "@astrojs/starlight": "^0.43.4",
+    "@fontsource-variable/eb-garamond": "^6.0.2",
+    "@fontsource/ibm-plex-mono": "^6.0.2",
+    "astro": "^7.5.7",
+    "katex": "^0.16.47",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0",
+    "sharp": "^0.35.3",
+    "three": "^0.188.0",
+    "tweakpane": "^4.0.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@tweakpane/core": "^2.0.5",
+    "@types/three": "^0.188.0",
+    "typescript": "^6.0.3"
+  }
+}
