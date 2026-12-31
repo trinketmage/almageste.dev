@@ -1,0 +1,71 @@
+---
+/** Starlight's page, closed by a footer as wide as the window. */
+import Default from '@astrojs/starlight/components/PageFrame.astro';
+
+const { t, starlightRoute } = Astro.locals;
+const home = `/${starlightRoute.locale ? `${starlightRoute.locale}/` : ''}`;
+---
+
+<Default>
+	<slot name="header" slot="header" />
+	<slot name="sidebar" slot="sidebar" />
+	<slot />
+	<footer class="site-footer">
+		<nav aria-label={t('footer.label')}>
+			<a href={`${home}encyclopedia/`}>{t('encyclopedia.title')}</a>
+			<a href={`${home}about/`}>{t('footer.about')}</a>
+		</nav>
+	</footer>
+</Default>
+
+<style>
+	:global(:root) {
+		--alm-footer-height: 4rem;
+	}
+	/* On a short page the footer still sits at the bottom of the window */
+	:global(.main-frame) {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+	}
+	footer {
+		/* The side columns are fixed to the window: the footer slides over them, from edge to edge */
+		position: relative;
+		z-index: calc(var(--sl-z-index-menu) + 1);
+		margin-block-start: auto;
+		margin-inline-start: calc(-1 * var(--sl-content-inline-start, 0rem));
+		border-top: 1px solid var(--sl-color-hairline-light);
+		background: var(--sl-color-bg-nav);
+	}
+	nav {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.25rem 2rem;
+		min-height: var(--alm-footer-height);
+		padding: 0.75rem var(--sl-nav-pad-x);
+	}
+	a {
+		color: var(--sl-color-gray-2);
+		text-decoration: none;
+	}
+	a:hover {
+		color: var(--sl-color-text-accent);
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+	/* Room at the end of both columns, so that the footer never hides their last links */
+	@media (min-width: 50rem) {
+		:global(.sidebar-content::after) {
+			padding-bottom: var(--alm-footer-height);
+		}
+		:global(.right-sidebar) {
+			padding-bottom: var(--alm-footer-height);
+		}
+	}
+	@media print {
+		footer {
+			display: none;
+		}
+	}
+</style>

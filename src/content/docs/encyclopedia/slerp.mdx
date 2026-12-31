@@ -1,0 +1,25 @@
+---
+title: Slerp
+description: Spherical linear interpolation, a way to go from one orientation to another along the shortest arc at a constant speed.
+aliases: [spherical linear interpolation]
+wikipedia: https://en.wikipedia.org/wiki/Spherical_linear_interpolation
+domains: [core, aesthetics]
+related: [quaternions, encyclopedia/quaternion, encyclopedia/great-circle]
+---
+
+Slerp takes two quaternions of length 1 and a number $t$ from 0 to 1, and returns the orientation that is a fraction $t$ of the way between them:
+
+$$
+\operatorname{slerp}(q_0, q_1, t) = \frac{\sin((1-t)\,\Omega)}{\sin\Omega}\,q_0 + \frac{\sin(t\,\Omega)}{\sin\Omega}\,q_1,
+\qquad \cos\Omega = q_0\cdot q_1
+$$
+
+If $q_0\cdot q_1$ is negative, change the sign of one of them first. The orientation stays the same, and the turn goes the short way round.
+
+## Why not a straight line
+
+Mixing the two quaternions in a straight line and scaling the result back to length 1 follows the same arc, but not at a constant speed: it is slow at both ends and fast in the middle. When the two are close together the difference is too small to see, and the simpler formula is often used.
+
+Ken Shoemake introduced slerp to computer animation in 1985.[^shoemake]
+
+[^shoemake]: Ken Shoemake, [Animating rotation with quaternion curves](https://doi.org/10.1145/325165.325242), ACM SIGGRAPH Computer Graphics 19(3), 1985.

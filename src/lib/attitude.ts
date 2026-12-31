@@ -91,6 +91,20 @@ export function pointing(ra: number, dec: number): Quat {
 	return multiply([Math.cos(a), 0, 0, Math.sin(a)], [Math.cos(d), 0, -Math.sin(d), 0]);
 }
 
+/** A turn about one axis of length 1, angle in degrees. */
+export function about(axis: Vec3, angle: number): Quat {
+	const half = (angle * RAD) / 2;
+	const s = Math.sin(half);
+	return [Math.cos(half), axis[0] * s, axis[1] * s, axis[2] * s];
+}
+
+/** The attitude given by three angles in degrees: yaw to the left, then pitch upwards, then roll about the nose. */
+export const fromAngles = (yaw: number, pitch: number, roll: number): Quat => multiply(pointing(yaw, pitch), about([1, 0, 0], roll));
+
+/** The angle of the single turn from one attitude to another, degrees. */
+export const angleBetween = (a: Quat, b: Quat) =>
+	(2 * Math.acos(Math.min(1, Math.abs(a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3])))) / RAD;
+
 export interface SkyPoint {
 	ra: number;
 	dec: number;

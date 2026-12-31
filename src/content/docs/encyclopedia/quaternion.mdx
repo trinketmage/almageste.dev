@@ -1,0 +1,48 @@
+---
+title: Quaternion
+description: A number made of four parts, one real and three imaginary. A quaternion of length 1 describes a rotation in three dimensions.
+aliases: [unit quaternion, versor]
+wikipedia: https://en.wikipedia.org/wiki/Quaternion
+domains: [core, space]
+related: [quaternions, encyclopedia/slerp, encyclopedia/gimbal-lock]
+---
+
+import WhyQuaternions from '../../../components/WhyQuaternions.astro';
+
+A quaternion extends the complex numbers from one imaginary unit to three:
+
+$$
+q = w + x\,i + y\,j + z\,k, \qquad i^2 = j^2 = k^2 = ijk = -1
+$$
+
+The order of a product matters: $ij = k$, but $ji = -k$. Rotations behave in the same way, since turning a book about two axes in the other order leaves it in a different position.
+
+## Why it exists
+
+Multiplying by a complex number turns a point in a plane. William Rowan Hamilton wanted numbers that would do the same in space. He tried for years with three parts, and in 1843 found that it takes four.[^mactutor]
+
+They are still in use because the obvious alternative, three angles, breaks down:
+
+<WhyQuaternions />
+
+## As a rotation
+
+A turn by an angle $\theta$ about an axis $\mathbf{n}$ of length 1 is the quaternion
+
+$$
+q = \left(\cos\tfrac{\theta}{2},\ \mathbf{n}\sin\tfrac{\theta}{2}\right)
+$$
+
+It turns a vector $\mathbf{v}$ into $q\,\mathbf{v}\,q^*$, where $q^*$ is $q$ with its axis reversed. A quarter turn about the $z$ axis, for example, is $(0.707,\ 0,\ 0,\ 0.707)$, and it carries the $x$ axis onto the $y$ axis.
+
+$q$ and $-q$ describe the same rotation.
+
+## What it is used for
+
+Spacecraft, robots and 3D engines store orientations as quaternions. Unlike three angles, they have no gimbal lock, and slerp moves smoothly from one to another.
+
+## Where it comes from
+
+Hamilton found the rule on 16 October 1843, while walking along the Royal Canal in Dublin, and carved it into the stone of a bridge.[^mactutor]
+
+[^mactutor]: [Sir William Rowan Hamilton](https://mathshistory.st-andrews.ac.uk/Biographies/Hamilton/), MacTutor History of Mathematics Archive, University of St Andrews.

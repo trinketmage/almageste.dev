@@ -91,6 +91,16 @@ mobile-starlight-toc {
 	text-underline-offset: 0.2em;
 }
 
+/* Words with a definition: quieter than the links an author chose */
+.sl-markdown-content a.word:not(:where(.not-content *)) {
+	color: inherit;
+	text-decoration: underline dotted var(--sl-color-text-accent) 2px;
+}
+
+.sl-markdown-content a.word:not(:where(.not-content *)):hover {
+	color: var(--sl-color-text-accent);
+}
+
 .sl-markdown-content :is(code):not(pre code) {
 	font-size: 0.8em;
 }
@@ -114,4 +124,11 @@ mobile-starlight-toc {
 ::selection {
 	background: var(--sl-color-accent);
 	color: var(--sl-color-black);
+}
+
+/* A warning in the red of the site, instead of Starlight's pink */
+.starlight-aside--danger {
+	--sl-color-asides-text-accent: var(--sl-color-accent-high);
+	--sl-color-asides-border: var(--sl-color-accent);
+	background-color: var(--sl-color-accent-low);
 }

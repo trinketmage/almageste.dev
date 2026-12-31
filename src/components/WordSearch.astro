@@ -1,0 +1,276 @@
+---
+/** Looks up a word: its definition first, then the articles that write about it. */
+import { getArticles, getDefinitions } from '../lib/articles';
+
+const { t, starlightRoute } = Astro.locals;
+const definitions = await getDefinitions(starlightRoute.locale);
+const articles = await getArticles(starlightRoute.locale);
+const labels = {
+	'data-ignore': t('encyclopedia.ignore'),
+	'data-found': t('encyclopedia.found'),
+	'data-none': t('encyclopedia.none'),
+	'data-elsewhere': t('encyclopedia.elsewhere', { word: '%s' }),
+};
+const wikipediaSearch = `https://${starlightRoute.lang.split('-')[0]}.wikipedia.org/w/index.php`;
+---
+
+<word-search class="not-content" {...labels}>
+	<form role="search">
+		<label for="word">{t('encyclopedia.search')}</label>
+		<input id="word" name="q" type="search" autocomplete="off" placeholder={t('encyclopedia.example')} />
+	</form>
+	<p class="status" role="status"></p>
+	<p class="elsewhere" hidden><a href={wikipediaSearch}></a></p>
+	<ul data-definitions>
+		{definitions.map(({ title, aliases, description, wikipedia, href }) => (
+			<li data-names={JSON.stringify([title, ...aliases])}>
+				<a {href}>{title}</a>
+				<p>{description}</p>
+				{wikipedia && (
+					<p class="wikipedia">
+						<a href={wikipedia} aria-label={`${t('encyclopedia.wikipedia')}: ${title}`}>{t('encyclopedia.wikipedia')}</a>
+					</p>
+				)}
+			</li>
+		))}
+	</ul>
+	<section hidden>
+		<h2>{t('encyclopedia.articles')}</h2>
+		<ul data-articles>
+			{articles.map(({ title, description, href }) => (
+				<li data-names={JSON.stringify([title])}>
+					<a {href}>{title}</a>
+					<p data-description>{description}</p>
+					<p data-excerpt hidden></p>
+				</li>
+			))}
+		</ul>
+	</section>
+	<noscript><style is:inline>word-search form { display: none; }</style></noscript>
+</word-search>
+
+<script>
+	import { isName, matches, terms } from '../lib/search';
+
+	/** The part of Pagefind's API used here: https://pagefind.app/docs/api/ */
+	interface Pagefind {
+		init(): Promise<void>;
+		/** Null when a newer search has replaced this one */
+		debouncedSearch(query: string, options: object, ms: number): Promise<{ results: Result[] } | null>;
+	}
+	interface Result {
+		data(): Promise<{ url: string; excerpt: string; content: string }>;
+	}
+
+	const read = (list: Element) =>
+		[...list.children].map((element) => {
+			const item = element as HTMLElement;
+			const link = item.querySelector('a')!;
+			const names: string[] = JSON.parse(item.dataset.names!);
+			return { item, link, names, text: `${names.join(' ')} ${item.querySelector('p')!.textContent}` };
+		});
+	type Entry = ReturnType<typeof read>[number];
+
+	class WordSearch extends HTMLElement {
+		#input = this.querySelector('input')!;
+		#status = this.querySelector<HTMLElement>('.status')!;
+		#section = this.querySelector('section')!;
+		#elsewhere = this.querySelector<HTMLElement>('.elsewhere')!;
+		#definitionList = this.querySelector('[data-definitions]')!;
+		#articleList = this.querySelector('[data-articles]')!;
+		#definitions = read(this.#definitionList);
+		#articles = read(this.#articleList);
+		#pagefind?: Promise<Pagefind | undefined>;
+
+		connectedCallback() {
+			this.#input.addEventListener('focus', () => this.#load(), { once: true });
+			this.#input.addEventListener('input', () => this.#search());
+			this.querySelector('form')!.addEventListener('submit', (event) => {
+				event.preventDefault();
+				// Enter opens the definition of the word, if it has one
+				this.#definitions.find((entry) => this.#isAbout(entry, this.#terms()))?.link.click();
+			});
+
+			// The query is kept in the address, so a search can be shared and survives a visit to an article
+			this.#input.value = new URLSearchParams(location.search).get('q') ?? '';
+			if (this.#input.value) this.#search();
+		}
+
+		#terms() {
+			return terms(this.#input.value, this.dataset.ignore);
+		}
+
+		#isAbout({ names }: Entry, asked: string[]) {
+			return names.some((name) => isName(asked, name, this.dataset.ignore));
+		}
+
+		/** The index of the full text. It is written by the build, so in `dev` there is none. */
+		#load() {
+			const index = '/pagefind/pagefind.js';
+			return (this.#pagefind ??= import.meta.env.DEV
+				? Promise.resolve(undefined)
+				: import(/* @vite-ignore */ index)
+						.then(async (pagefind: Pagefind) => {
+							await pagefind.init();
+							return pagefind;
+						})
+						.catch((error) => {
+							console.error(error); // names and descriptions can still be searched
+							return undefined;
+						}));
+		}
+
+		async #search() {
+			const query = this.#input.value.trim();
+			const asked = this.#terms();
+			const url = new URL(location.href);
+			if (query) url.searchParams.set('q', query);
+			else url.searchParams.delete('q');
+			history.replaceState(history.state, '', url);
+
+			/** Passages by address, best match first */
+			const passages = new Map<string, string>();
+			if (asked.length) {
+				const pagefind = await this.#load();
+				const found = await pagefind?.debouncedSearch(asked.join(' '), {}, 120);
+				const pages = await Promise.all(found?.results.map((result) => result.data()) ?? []);
+				if (query !== this.#input.value.trim()) return;
+				for (const { url, excerpt, content } of pages) {
+					// For a word it does not know, Pagefind tries its first letters: `xylophone` would find every x
+					if (matches(asked, content)) passages.set(url, excerpt);
+				}
+			}
+
+			// The word itself, then names that contain it, then descriptions, then what only mentions it
+			const places = [...passages.keys()];
+			const rank = (entry: Entry) => {
+				if (this.#isAbout(entry, asked)) return 0;
+				if (entry.names.some((name) => matches(asked, name))) return 1;
+				if (matches(asked, entry.text)) return 2;
+				const place = places.indexOf(entry.link.pathname);
+				return place < 0 ? Infinity : 3 + place;
+			};
+			const show = (list: Element, entries: Entry[]) => {
+				const ranked = entries
+					.map((entry) => ({ entry, rank: rank(entry) }))
+					.filter(({ rank }) => rank < Infinity)
+					.sort((a, b) => a.rank - b.rank);
+				list.replaceChildren(...ranked.map(({ entry }) => entry.item));
+				return ranked;
+			};
+
+			const definitions = show(this.#definitionList, this.#definitions);
+			const articles = show(this.#articleList, this.#articles);
+			for (const { entry, rank } of articles) {
+				const description = entry.item.querySelector<HTMLElement>('[data-description]')!;
+				const excerpt = entry.item.querySelector<HTMLElement>('[data-excerpt]')!;
+				description.hidden = rank >= 3;
+				excerpt.hidden = rank < 3;
+				// Escaped by Pagefind, which adds only <mark>
+				if (rank >= 3) excerpt.innerHTML = passages.get(entry.link.pathname)!;
+			}
+			this.#section.hidden = !asked.length || !articles.length;
+
+			// A word without a definition here can be looked up on Wikipedia
+			const defined = definitions.some(({ rank }) => rank < 2);
+			this.#elsewhere.hidden = !asked.length || defined;
+			const link = this.#elsewhere.querySelector('a')!;
+			link.search = new URLSearchParams({ search: asked.join(' ') }).toString();
+			link.textContent = this.dataset.elsewhere!.replace('%s', () => asked.join(' '));
+
+			const count = definitions.length + articles.length;
+			const { found, none } = this.dataset;
+			this.#status.textContent = !asked.length ? '' : count ? `${found}: ${count}` : none!;
+		}
+	}
+	customElements.define('word-search', WordSearch);
+</script>
+
+<style>
+	word-search {
+		display: block;
+	}
+	label {
+		display: block;
+		font-size: var(--sl-text-body);
+	}
+	input {
+		width: 100%;
+		margin-top: 0.5rem;
+		padding: 0.6rem 0.9rem;
+		border: 1px solid var(--sl-color-gray-4);
+		border-radius: 2px;
+		background: var(--sl-color-gray-6);
+		font: inherit;
+		font-size: 1.4rem;
+		color: var(--sl-color-white);
+	}
+	input::placeholder {
+		font-style: italic;
+		color: var(--sl-color-gray-3);
+		opacity: 1;
+	}
+	input:focus-visible {
+		outline: 2px solid var(--sl-color-accent);
+		outline-offset: 1px;
+	}
+	.status {
+		min-height: 1.5em;
+		margin-block: 0.75rem;
+		font-size: 1.125rem;
+		color: var(--sl-color-gray-3);
+	}
+	.elsewhere {
+		margin-bottom: 1.25rem;
+	}
+	section {
+		margin-top: 2rem;
+	}
+	h2 {
+		margin-bottom: 0.75rem;
+		font-size: 1.5rem;
+		font-weight: 500;
+		color: var(--sl-color-white);
+	}
+	ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	li {
+		padding-block: 1.25rem;
+		border-top: 1px solid var(--sl-color-hairline-light);
+	}
+	li a {
+		font-size: 1.6rem;
+		line-height: 1.25;
+	}
+	a {
+		color: var(--sl-color-text-accent);
+		text-underline-offset: 0.2em;
+		text-decoration-thickness: 1px;
+	}
+	section li a {
+		font-size: 1.4rem;
+	}
+	/* Quieter than the word it belongs to */
+	li .wikipedia a {
+		font-size: 0.875rem;
+		color: var(--sl-color-gray-3);
+	}
+	li .wikipedia a:hover {
+		color: var(--sl-color-text-accent);
+	}
+	a:hover {
+		color: var(--sl-color-white);
+	}
+	li p {
+		margin-top: 0.4rem;
+		line-height: 1.45;
+	}
+	[data-excerpt] :global(mark) {
+		background: none;
+		font-weight: 600;
+		color: var(--sl-color-white);
+	}
+</style>

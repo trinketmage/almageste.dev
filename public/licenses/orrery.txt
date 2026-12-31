@@ -1,0 +1,10 @@
+models/orrery.glb
+
+"The Orrery" by Amatsukast (https://sketchfab.com/Amatsukast)
+Source: https://sketchfab.com/3d-models/the-orrery-3f9ba062d53c43a8b019b5d0ad063c81
+Licence: Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+Changes: the geometry is compressed and the textures are reduced to 512 pixels. On this site the
+planets are moved by their real mean motions instead of the model's own animation.
+This file, with its changes, stays under the same licence.

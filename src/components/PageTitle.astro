@@ -1,19 +1,23 @@
 ---
-/** Article title, with its domains and what to read first. */
-import { getNamed } from '../lib/articles';
+/** Article title, with its domains and what to read first. A definition opens with its one-sentence answer. */
+import { getNamed, isDefinition } from '../lib/articles';
 
 const { entry, locale } = Astro.locals.starlightRoute;
-const { title, domains = [], prerequisites } = entry.data; // the built-in 404 page has no domains
+const { title, description, wikipedia, domains = [], prerequisites } = entry.data; // the built-in 404 page has no domains
 const first = await getNamed(prerequisites, entry.id, locale);
 const home = `/${locale ? `${locale}/` : ''}`;
+const definition = isDefinition(entry.id);
 ---
 
 {domains.length > 0 && (
-	<ul class="domains">
+	<ul class="domains" data-pagefind-ignore>
+		{definition && <li><a href={`${home}encyclopedia/`}>{Astro.locals.t('encyclopedia.title')}</a></li>}
 		{domains.map((domain) => <li><a href={`${home}#${domain}`}>{Astro.locals.t(`domain.${domain}`)}</a></li>)}
 	</ul>
 )}
 <h1 id="_top">{title}</h1>
+{definition && <p class="definition">{description}</p>}
+{wikipedia && <p class="first wikipedia" data-pagefind-ignore><a href={wikipedia}>{Astro.locals.t('encyclopedia.wikipedia')}</a></p>}
 {first.length > 0 && (
 	<p class="first">
 		{Astro.locals.t('article.prerequisites')}: {first.map(({ title, href }, i) => <>{i > 0 && ', '}<a {href}>{title}</a></>)}
@@ -47,8 +51,17 @@ const home = `/${locale ? `${locale}/` : ''}`;
 		text-wrap: balance;
 		color: var(--sl-color-white);
 	}
+	.definition {
+		margin-top: 1.25rem;
+		font-size: 1.5rem;
+		line-height: 1.4;
+		color: var(--sl-color-gray-1);
+	}
 	.first {
 		margin-top: 1rem;
+	}
+	.wikipedia {
+		font-size: 0.9375rem;
 	}
 	.first a {
 		color: var(--sl-color-text-accent);

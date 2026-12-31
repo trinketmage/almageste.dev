@@ -7,14 +7,21 @@ export interface Article {
 	id: string;
 	title: string;
 	description?: string;
+	/** Other words a definition is found by */
+	aliases: string[];
+	/** Address of the same subject on Wikipedia */
+	wikipedia?: string;
 	domains: Domain[];
 	href: string;
 }
 
 const prefixes = Object.keys(locales).filter((key) => key !== 'root');
 
-/** Every article in a language, the English one standing in where there is no translation. */
-export async function getArticles(locale?: string): Promise<Article[]> {
+/** Definitions are the pages in src/content/docs/encyclopedia/ */
+export const isDefinition = (id: string) => /(^|\/)encyclopedia\//.test(id);
+
+/** Every article and definition in a language, the English one standing in where there is no translation. */
+async function getAll(locale?: string): Promise<Article[]> {
 	const entries = await getCollection('docs', ({ data }) => import.meta.env.DEV || !data.draft);
 	const byId = new Map(entries.map((entry) => [entry.id, entry]));
 	return entries
@@ -25,6 +32,8 @@ export async function getArticles(locale?: string): Promise<Article[]> {
 				id,
 				title: local.title,
 				description: local.description,
+				aliases: local.aliases,
+				wikipedia: local.wikipedia,
 				domains: data.domains,
 				href: `/${locale ? `${locale}/` : ''}${id}/`,
 			};
@@ -32,10 +41,19 @@ export async function getArticles(locale?: string): Promise<Article[]> {
 		.sort((a, b) => a.title.localeCompare(b.title, locale));
 }
 
-/** The articles named in a page's frontmatter; a name that does not exist stops the build. */
+export const getArticles = async (locale?: string) => (await getAll(locale)).filter(({ id }) => !isDefinition(id));
+
+/** The words of the encyclopedia. The description of each is its definition, so a missing one stops the build. */
+export async function getDefinitions(locale?: string): Promise<Article[]> {
+	const definitions = (await getAll(locale)).filter(({ id }) => isDefinition(id));
+	for (const { id, description } of definitions) if (!description) throw new Error(`${id} needs a description: it is the definition`);
+	return definitions;
+}
+
+/** The articles and definitions named in a page's frontmatter; a name that does not exist stops the build. */
 export async function getNamed(ids: string[] | undefined, page: string, locale?: string): Promise<Article[]> {
 	if (!ids?.length) return [];
-	const articles = await getArticles(locale);
+	const articles = await getAll(locale);
 	return ids.map((id) => {
 		const found = articles.find((article) => article.id === id);
 		if (!found) throw new Error(`${page} refers to "${id}", which is not an article`);

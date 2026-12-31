@@ -1,0 +1,122 @@
+---
+/** A card with the definition of a word, shown when the pointer rests on its link or the keyboard reaches it. */
+---
+
+<a id="word-preview" popover="manual" tabindex="-1" data-pagefind-ignore>
+	<strong></strong>
+	<span></span>
+</a>
+
+<script>
+	const OPEN_AFTER = 500;
+	const CLOSE_AFTER = 250; // long enough to move from the link to the card
+	const GAP = 8;
+
+	const card = document.querySelector<HTMLAnchorElement>('#word-preview')!;
+	let current: HTMLAnchorElement | undefined;
+	let opening = 0;
+	let closing = 0;
+
+	function open(link: HTMLAnchorElement, pointerY?: number) {
+		close();
+		current = link;
+		card.href = link.href;
+		card.querySelector('strong')!.textContent = link.dataset.word ?? link.textContent;
+		card.querySelector('span')!.textContent = link.dataset.definition!;
+		card.showPopover();
+		link.setAttribute('aria-describedby', card.id);
+
+		// Under the link, or over it at the bottom of the window. A link can run over two lines: use the one pointed at
+		const lines = [...link.getClientRects()];
+		const line = lines.find(({ top, bottom }) => pointerY !== undefined && pointerY >= top && pointerY <= bottom) ?? lines[0];
+		const { offsetWidth: width, offsetHeight: height } = card;
+		const below = line.bottom + GAP;
+		card.style.left = `${Math.max(GAP, Math.min(line.left, document.documentElement.clientWidth - width - GAP))}px`;
+		card.style.top = `${below + height + GAP <= innerHeight ? below : line.top - GAP - height}px`;
+	}
+
+	function close() {
+		clearTimeout(opening);
+		clearTimeout(closing);
+		if (!current) return;
+		current.removeAttribute('aria-describedby');
+		current = undefined;
+		card.hidePopover();
+	}
+
+	const closeSoon = () => {
+		clearTimeout(opening);
+		clearTimeout(closing);
+		closing = window.setTimeout(close, CLOSE_AFTER);
+	};
+
+	for (const link of document.querySelectorAll<HTMLAnchorElement>('a.word')) {
+		// Without this script the browser shows the title; with it, there would be two previews
+		link.dataset.definition = link.title;
+		link.removeAttribute('title');
+
+		link.addEventListener('pointerenter', ({ pointerType, clientY }) => {
+			if (pointerType !== 'mouse') return; // a tap opens the page
+			if (current === link) return clearTimeout(closing);
+			clearTimeout(opening);
+			opening = window.setTimeout(() => open(link, clientY), OPEN_AFTER);
+		});
+		link.addEventListener('pointerleave', closeSoon);
+		link.addEventListener('focus', () => {
+			if (!link.matches(':focus-visible')) return;
+			clearTimeout(opening);
+			opening = window.setTimeout(() => open(link), OPEN_AFTER);
+		});
+		link.addEventListener('blur', close);
+		link.addEventListener('click', close);
+	}
+	card.addEventListener('pointerenter', () => clearTimeout(closing));
+	card.addEventListener('pointerleave', closeSoon);
+	card.addEventListener('click', close);
+	addEventListener('scroll', close, { passive: true });
+	addEventListener('keydown', ({ key }) => key === 'Escape' && close());
+</script>
+
+<style>
+	a {
+		position: fixed;
+		inset: auto;
+		margin: 0;
+		width: max-content;
+		max-width: min(24rem, calc(100vw - 1rem));
+		padding: 0.7rem 1.1rem 0.65rem; /* the lines add their own space: 18px to the lettering on every side */
+		border: 1px solid var(--sl-color-gray-4);
+		border-radius: 2px;
+		background: var(--sl-color-gray-6);
+		box-shadow: var(--sl-shadow-lg);
+		color: var(--sl-color-gray-1);
+		text-decoration: none;
+	}
+	a:popover-open {
+		animation: appear 0.15s ease-out;
+	}
+	strong {
+		display: block;
+		font-size: 1.4rem;
+		font-weight: 500;
+		line-height: 1.2;
+		color: var(--sl-color-white);
+	}
+	span {
+		display: block;
+		margin-top: 0.35rem;
+		font-size: 1.0625rem;
+		line-height: 1.45;
+	}
+	@keyframes appear {
+		from {
+			opacity: 0;
+			translate: 0 4px;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		a:popover-open {
+			animation: none;
+		}
+	}
+</style>

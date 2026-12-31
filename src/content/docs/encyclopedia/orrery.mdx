@@ -1,0 +1,38 @@
+---
+title: Orrery
+description: A mechanical model of the Solar System, in which gears carry the planets around the Sun at their true speeds relative to one another.
+aliases: [orreries, mechanical planetarium]
+wikipedia: https://en.wikipedia.org/wiki/Orrery
+domains: [space]
+---
+
+import Orrery from '../../../components/Orrery.astro';
+
+A crank or a clock drives the gears, and each planet sits on an arm that the gears turn. One turn of the Earth's arm stands for a year. The other arms move faster or slower in proportion, so the model shows where the planets stand compared with one another. Many orreries also carry the Moon around the Earth.
+
+This one is set to today. Press Play to let the years go by.
+
+<Orrery />
+
+## Years made of teeth
+
+Two gears that mesh can only produce a ratio of whole numbers, so the maker looks for a fraction close to the real one. Mars takes 1.8808 years to go around the Sun. A gear of 42 teeth driving one of 79 gives
+
+$$
+\frac{79}{42} \approx 1.8810
+$$
+
+which is right to within one part in 10,000.
+
+## What it leaves out
+
+- **Scale.** If the Earth were 1 cm wide, the Sun would be 1.1 m wide and stand 117 m away, and Neptune would be 3.5 km away. A model that fits on a table has to enlarge the planets and shorten the distances.
+- **The shape of the orbits.** Most orreries move the planets in circles at a constant speed. Real orbits are ellipses, and a planet moves faster when it is closer to the Sun. Mercury can be 24° ahead of its place on an orrery, or 24° behind it.
+
+## Where the name comes from
+
+Around 1712 the London instrument maker John Rowley built one for Charles Boyle, fourth Earl of Orrery, a title that comes from a place in Ireland. George Graham and Thomas Tompion had made a similar machine shortly before.
+
+The idea is much older. The Antikythera mechanism, a Greek device with bronze gears found in a shipwreck, followed the Sun and the Moon more than 2,000 years ago. The one that Eise Eisinga built into the ceiling of his living room in Franeker, in the Netherlands, between 1774 and 1781 is the oldest planetarium in the world that still works.[^eisinga]
+
+[^eisinga]: [Royal Eise Eisinga Planetarium](https://www.planetarium-friesland.nl/en/), Franeker.
