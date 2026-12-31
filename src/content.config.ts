@@ -17,7 +17,11 @@ export const collections = {
 			extend: z.object({
 				/** An article can belong to several domains; it is listed under each */
 				domains: z.array(z.enum(DOMAINS)).default([]),
-				/** Articles to read first, by file name: `quaternions` */
+				/** For a definition: other words that lead to it */
+				aliases: z.array(z.string()).default([]),
+				/** For a definition: the address of the same subject on Wikipedia */
+				wikipedia: z.url().optional(),
+				/** Articles to read first, by file name: `quaternions` or `encyclopedia/quaternion` */
 				prerequisites: z.array(z.string()).default([]),
 				related: z.array(z.string()).default([]),
 			}),

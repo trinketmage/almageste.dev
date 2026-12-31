@@ -1,0 +1,265 @@
+---
+/** Why orientations are stored as quaternions, in four steps and in 3D. The scene loads only when it comes near the screen. */
+const angles = [
+	{ name: 'yaw', label: 'Yaw', min: -180, max: 180 },
+	{ name: 'pitch', label: 'Pitch', min: -90, max: 90 },
+	{ name: 'roll', label: 'Roll', min: -180, max: 180 },
+];
+const steps = [
+	{
+		title: 'Three rings, three angles',
+		text: 'One way to describe how a spacecraft is turned is with three angles. Give each angle a ring: yaw turns the nose left and right, pitch tips it up and down, and roll spins the craft about its nose. The rings sit inside one another, and each one carries the rings inside it.',
+		sliders: angles,
+	},
+	{
+		title: 'Two rings line up',
+		text: 'Tip the nose straight up. The roll axis now lies along the yaw axis, so the two rings make the same movement. Turn them by opposite amounts and the craft does not move at all. There are still three angles, but only two ways left to turn. This is gimbal lock.',
+		sliders: angles,
+	},
+	{
+		title: 'One axis instead',
+		text: 'A quaternion has no rings. It holds one axis and the angle of one turn about it, packed into four numbers. A single turn like this reaches any orientation, and the axis cannot line up with another, because there is no other.',
+		sliders: [
+			{ name: 'angle', label: 'Angle', min: 0, max: 360 },
+			{ name: 'tilt', label: 'Tilt of the axis', min: 0, max: 180 },
+		],
+		results: [{ name: 'q', label: 'Quaternion w, x, y, z' }],
+	},
+	{
+		title: 'The same journey, twice',
+		text: 'Both craft start and finish in the same positions, with the nose passing close to the vertical. On the left, the three angles change evenly, and the craft swings round and rolls over on the way. On the right, the quaternion takes it there in one steady turn.',
+		sliders: [{ name: 'progress', label: 'Position', min: 0, max: 1, step: 0.001 }],
+		results: [
+			{ name: 'angles', label: 'Turned so far, three angles' },
+			{ name: 'quaternion', label: 'Turned so far, quaternion' },
+		],
+	},
+];
+---
+
+<why-quaternions class="not-content">
+	<div class="view" data-pagefind-ignore>
+		<canvas role="img" aria-label="A model spacecraft that turns inside three rings, then about a single axis. The text below explains each step."></canvas>
+		<span class="word yaw" data-label="yaw" hidden>Yaw</span>
+		<span class="word pitch" data-label="pitch" hidden>Pitch</span>
+		<span class="word roll" data-label="roll" hidden>Roll</span>
+		<span class="word quaternion" data-label="axis" hidden>Axis</span>
+		<span class="word yaw" data-label="angles" hidden>Three angles</span>
+		<span class="word quaternion" data-label="quaternion" hidden>Quaternion</span>
+		<p class="status" data-status>Loading the spacecraft…</p>
+	</div>
+	<div class="steps" data-nav data-pagefind-ignore>
+		<button type="button" data-back disabled>Back</button>
+		<button type="button" data-play disabled>Play</button>
+		<button type="button" data-next disabled>Next</button>
+		<p role="status" data-position>Step 1 of {steps.length}</p>
+	</div>
+	{steps.map(({ title, text, sliders, results = [] }, i) => (
+		<section data-step hidden={i > 0}>
+			<h3>{title}</h3>
+			<p>{text}</p>
+			<div class="values" data-pagefind-ignore>
+				{sliders.map(({ name, label, ...range }) => (
+					<label class={name}>
+						<span>{label}</span>
+						<input type="range" {name} {...range} value={range.min} />
+						<output></output>
+					</label>
+				))}
+				{results.map(({ name, label }) => (
+					<p class="result"><span>{label}</span> <span data-out={name}></span></p>
+				))}
+			</div>
+		</section>
+	))}
+	<noscript>
+		<style is:inline>
+			why-quaternions section[hidden] { display: block !important; }
+			why-quaternions :is(.view, .steps, .values) { display: none !important; }
+		</style>
+	</noscript>
+</why-quaternions>
+
+<script>
+	class WhyQuaternions extends HTMLElement {
+		#dispose?: () => void;
+		#observer?: IntersectionObserver;
+
+		connectedCallback() {
+			this.#observer = new IntersectionObserver(
+				([entry]) => {
+					if (!entry.isIntersecting) return;
+					this.#observer?.disconnect();
+					this.#start();
+				},
+				{ rootMargin: '300px' }
+			);
+			this.#observer.observe(this);
+		}
+
+		disconnectedCallback() {
+			this.#observer?.disconnect();
+			this.#dispose?.();
+		}
+
+		async #start() {
+			const status = this.querySelector<HTMLElement>('[data-status]')!;
+			try {
+				const { mount } = await import('../demos/why-quaternions');
+				this.#dispose = await mount(this);
+				status.hidden = true;
+			} catch (error) {
+				console.error(error);
+				status.textContent = 'The 3D view could not start: this browser has neither WebGPU nor WebGL 2 available.';
+				// The explanation can still be read from top to bottom
+				this.querySelector<HTMLElement>('[data-nav]')!.hidden = true;
+				this.querySelectorAll<HTMLElement>('.values').forEach((values) => (values.hidden = true));
+				this.querySelectorAll<HTMLElement>('[data-step]').forEach((step) => (step.hidden = false));
+			}
+		}
+	}
+	customElements.define('why-quaternions', WhyQuaternions);
+</script>
+
+<style>
+	why-quaternions {
+		display: block;
+		margin-block: 2rem;
+		border: 1px solid var(--sl-color-hairline-light);
+		--yaw: #7fb2e8;
+		--pitch: #e2c46f;
+		--roll: #8fd3a5;
+		--quaternion: #ec6a4c;
+	}
+	[hidden] {
+		display: none !important;
+	}
+	.view {
+		position: relative;
+		aspect-ratio: 4 / 3;
+		overflow: hidden;
+		background: #0a1120;
+	}
+	canvas {
+		display: block;
+		width: 100%;
+		height: 100%;
+		cursor: grab;
+	}
+	canvas:active {
+		cursor: grabbing;
+	}
+	.word {
+		position: absolute;
+		top: 0;
+		left: 0;
+		font-style: italic;
+		font-size: 1.15rem;
+		line-height: 1;
+		white-space: nowrap;
+		color: var(--color);
+		text-shadow: 0 0 4px #0a1120, 0 0 4px #0a1120;
+		pointer-events: none;
+	}
+	.yaw {
+		--color: var(--yaw);
+	}
+	.pitch {
+		--color: var(--pitch);
+	}
+	.roll {
+		--color: var(--roll);
+	}
+	.quaternion {
+		--color: var(--quaternion);
+	}
+	.status {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		place-content: center;
+		padding: 2rem;
+		text-align: center;
+		color: #c3c4c6;
+	}
+	.steps {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.6rem 0.75rem;
+		border-block: 1px solid var(--sl-color-hairline-light);
+	}
+	.steps p {
+		margin-inline-start: auto;
+		font-size: 1rem;
+		color: var(--sl-color-gray-3);
+	}
+	button {
+		min-width: 4.5rem;
+		padding: 0.35rem 0.75rem;
+		border: 0;
+		border-radius: 2px;
+		background: var(--sl-color-gray-5);
+		font-family: var(--sl-font-mono);
+		font-size: 0.8125rem;
+		color: var(--sl-color-white);
+		cursor: pointer;
+	}
+	button:hover {
+		background: var(--alm-control-hover);
+	}
+	button:disabled {
+		opacity: 0.45;
+		cursor: default;
+	}
+	section {
+		padding: 1rem 0.75rem;
+	}
+	h3 {
+		font-size: 1.5rem;
+		font-weight: 500;
+		line-height: 1.2;
+		color: var(--sl-color-white);
+	}
+	section > p {
+		margin-top: 0.4rem;
+		font-size: 1.125rem;
+		line-height: 1.5;
+	}
+	.values {
+		display: grid;
+		gap: 0.4rem;
+		margin-top: 1rem;
+		font-size: 1.05rem;
+	}
+	label,
+	.result {
+		display: grid;
+		grid-template-columns: 8.5rem minmax(0, 1fr) 3.5rem;
+		align-items: center;
+		gap: 0.75rem;
+		line-height: 1.35;
+	}
+	.result {
+		grid-template-columns: minmax(0, 1fr) auto;
+		padding-top: 0.4rem;
+		border-top: 1px solid var(--sl-color-hairline-light);
+	}
+	input {
+		width: 100%;
+		accent-color: var(--color, var(--sl-color-accent));
+	}
+	output,
+	[data-out] {
+		font-family: var(--sl-font-mono);
+		font-size: 0.875rem;
+		font-variant-numeric: tabular-nums;
+		text-align: end;
+		color: var(--sl-color-white);
+	}
+	@media (max-width: 30rem) {
+		label {
+			grid-template-columns: 5rem minmax(0, 1fr) 3.25rem;
+		}
+	}
+</style>

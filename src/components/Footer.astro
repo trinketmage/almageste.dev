@@ -1,6 +1,7 @@
 ---
 import Default from '@astrojs/starlight/components/Footer.astro';
 import { getNamed } from '../lib/articles';
+import WordPreview from './WordPreview.astro';
 
 const { entry, locale } = Astro.locals.starlightRoute;
 const related = await getNamed(entry.data.related, entry.id, locale);
@@ -13,6 +14,7 @@ const related = await getNamed(entry.data.related, entry.id, locale);
 	</nav>
 )}
 <Default />
+<WordPreview />
 
 <style>
 	nav {

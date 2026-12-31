@@ -4,6 +4,7 @@ import starlight from '@astrojs/starlight';
 import { defineConfig } from 'astro/config';
 import rehypeKatex from 'rehype-katex';
 import remarkMath from 'remark-math';
+import { rehypeLinkWords } from './src/lib/link-words.ts';
 import { locales } from './src/locales.mjs';
 
 export default defineConfig({
@@ -12,7 +13,8 @@ export default defineConfig({
 		// Astro's default processor has no maths; remark and rehype render it at build time
 		processor: unified({
 			remarkPlugins: [remarkMath],
-			rehypePlugins: [rehypeKatex],
+			// Words with a definition link to it. Before KaTeX, which would hide what is a formula
+			rehypePlugins: [rehypeLinkWords, rehypeKatex],
 			// Footnotes are the sources of an article: a visible heading, and an arrow that is not an emoji
 			remarkRehype: { footnoteLabel: 'Sources', footnoteLabelProperties: {}, footnoteBackContent: '↑' },
 		}),
@@ -26,6 +28,8 @@ export default defineConfig({
 			// The sidebar is built from each article's domains, not from folders
 			routeMiddleware: './src/routeData.ts',
 			pagination: false,
+			// KaTeX writes each formula twice, once as TeX source; both would show up in search excerpts
+			pagefind: { index: { excludeSelectors: ['.katex-mathml', '.katex-display'] } },
 			customCss: [
 				'@fontsource-variable/eb-garamond/wght.css',
 				'@fontsource-variable/eb-garamond/wght-italic.css',
@@ -38,6 +42,7 @@ export default defineConfig({
 				Hero: './src/components/Hero.astro',
 				PageTitle: './src/components/PageTitle.astro',
 				Footer: './src/components/Footer.astro',
+				PageFrame: './src/components/PageFrame.astro',
 			},
 			expressiveCode: {
 				themes: ['vitesse-dark', 'vitesse-light'],

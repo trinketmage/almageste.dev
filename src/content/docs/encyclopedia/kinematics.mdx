@@ -1,0 +1,44 @@
+---
+title: Kinematics
+description: The study of how things move, described by position, speed and acceleration, without asking which forces cause the motion.
+aliases: [kinematic, forward kinematics, inverse kinematics]
+wikipedia: https://en.wikipedia.org/wiki/Kinematics
+domains: [core, space]
+related: [quaternions, encyclopedia/quaternion, encyclopedia/orrery]
+---
+
+Kinematics asks where something is and how it is moving. Why it moves in that way is a question for dynamics, which brings in mass and force. Kepler's laws are kinematics: they say how the planets move. Newton's law of gravitation is dynamics: it says why. An orrery shows the first without the second.
+
+## Motion along a line
+
+Velocity $v$ is the rate at which position $x$ changes, and acceleration $a$ is the rate at which velocity changes:
+
+$$
+v = \frac{dx}{dt}, \qquad a = \frac{dv}{dt}
+$$
+
+When the acceleration is constant, the position after a time $t$ is
+
+$$
+x = x_0 + v_0\,t + \tfrac{1}{2}\,a\,t^2
+$$
+
+A spacecraft that starts at rest and accelerates at 1 m/s² for one minute reaches 60 m/s and has covered 1,800 m. The formula needs neither its mass nor its thrust.
+
+## Turning
+
+An orientation changes at a rate too. If $q$ is the orientation as a quaternion and $\boldsymbol\omega$ is the turning rate measured in the body's own axes, then
+
+$$
+\dot q = \tfrac{1}{2}\,q\,(0, \boldsymbol\omega)
+$$
+
+A spacecraft uses this equation to follow its own orientation from the readings of its gyroscopes.
+
+## Arms and skeletons
+
+A robot arm, or a character in an animation, is a chain of joints. **Forward kinematics** takes the angle of every joint and gives the position of the hand. **Inverse kinematics** starts from where the hand should be and looks for the angles. It is the harder of the two: there may be several answers, or none if the point is out of reach.
+
+## Where the word comes from
+
+André-Marie Ampère named it *cinématique* in 1834, from the Greek *kinema*, movement.

@@ -42,13 +42,17 @@ const { title = data.title, tagline, actions = [] } = data.hero ?? {};
 		text-wrap: balance;
 	}
 	.action {
-		display: inline-block;
-		margin-top: 2rem;
+		display: block;
+		width: fit-content;
+		margin-top: 0.25rem;
 		padding-block: 0.35rem;
 		font-size: 1.3rem;
 		color: var(--sl-color-text-accent);
 		text-underline-offset: 0.25em;
 		text-decoration-thickness: 1px;
+	}
+	.tagline + .action {
+		margin-top: 2rem;
 	}
 	.action:hover {
 		color: var(--sl-color-white);

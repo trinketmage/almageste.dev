@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Quaternion, Vector3 } from 'three';
+import { Euler, Quaternion, Vector3 } from 'three';
 import { star } from '../src/data/named-stars.ts';
-import { between, compare, direction, dot, multiply, pointing, rotate, slerp, type Quat, type Vec3 } from '../src/lib/attitude.ts';
+import { about, angleBetween, between, compare, direction, dot, fromAngles, multiply, pointing, rotate, slerp, type Quat, type Vec3 } from '../src/lib/attitude.ts';
 
 const near = (actual: number[], expected: number[], tolerance = 1e-9) =>
 	actual.forEach((c, i) => assert.ok(Math.abs(c - expected[i]) < tolerance, `${actual} is not ${expected}`));
@@ -58,4 +58,17 @@ test('the slew stays on the great circle, at a constant speed', () => {
 test('the direct path is never the longer one', () => {
 	const { separation, mountPath } = compare(vega, capella);
 	assert.ok(mountPath > separation);
+});
+
+test('three angles and a single axis agree with three.js', () => {
+	const rad = Math.PI / 180;
+	near(fromAngles(40, 25, -70), ours(new Quaternion().setFromEuler(new Euler(-70 * rad, -25 * rad, 40 * rad, 'ZYX'))));
+	near(about(a, 130), ours(new Quaternion().setFromAxisAngle(new Vector3(...a), 130 * rad)));
+	assert.ok(Math.abs(angleBetween(qa, multiply(about(b, 50), qa)) - 50) < 1e-9);
+});
+
+test('gimbal lock: with the nose straight up, opposite yaw and roll cancel out', () => {
+	assert.ok(angleBetween(fromAngles(0, 90, 0), fromAngles(60, 90, -60)) < 1e-5);
+	assert.ok(angleBetween(fromAngles(60, 90, 0), fromAngles(0, 90, 60)) < 1e-5);
+	assert.ok(angleBetween(fromAngles(0, 40, 0), fromAngles(60, 40, -60)) > 10);
 });
