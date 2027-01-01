@@ -21,6 +21,7 @@ Create `src/content/docs/my-article.mdx`. The file name is its address: `/my-art
 ```yaml
 ---
 title: My article
+searchTitle: My article, and the question it answers
 description: One sentence, shown on the home page and in search results.
 domains: [space, habitats]
 prerequisites: [quaternions]
@@ -28,6 +29,7 @@ related: [quaternions]
 ---
 ```
 
+- `searchTitle` is optional: the title in search results, in the words people type. Google shows about 60 characters.
 - `domains` puts the article in the sidebar and on the home page, under each domain it names: `core`, `aesthetics`, `space` or `habitats`.
 - `prerequisites` and `related` take file names, such as `quaternions` or `encyclopedia/quaternion`. The build stops if one does not exist.
 - Write formulas as `$inline$` or between `$$` lines.
@@ -53,6 +55,14 @@ related: [quaternions]
 - Articles link to it by themselves: the build turns the first mention of the word or an alias in each section into a link, and resting the pointer on it shows the definition. Aliases of up to three letters, such as `RA`, have to match exactly.
 - Definitions do not appear in the sidebar or on the home page. Searches also find the articles that use the word.
 
+## Search engines and social networks
+
+Every page gets its metadata from its frontmatter, with nothing else to fill in:
+
+- `src/routeData.ts` writes the title, the description and the tags that social networks read, and `src/lib/seo.ts` describes the page as [linked data](https://schema.org): dates, author, breadcrumbs and, for a definition, its term.
+- `src/lib/card.ts` draws the picture shown with a link to the page, `/cards/my-article.jpg`. It shows the star chart, or `src/pictures/my-article.jpg` if there is one, 630 × 630 pixels.
+- The dates, in the sitemap and under each article, are those of its first and last commit. A page that is not committed yet has none.
+
 ## Add a demo
 
 A demo has two parts: a component that holds the page elements and waits for the reader to scroll (`src/components/StarTracker.astro`), and a module with the scene (`src/demos/star-tracker.ts`). `WhyQuaternions.astro` does the same for an explanation in steps. Keep the mathematics in `src/lib`, where tests can reach it.
@@ -71,4 +81,4 @@ Star positions come from the Hipparcos catalogue (ESA, 1997), through [d3-celest
 
 The coastlines in Stuck on Earth come from [Natural Earth](https://www.naturalearthdata.com), which is in the public domain. `node scripts/coast.mjs` regenerates `src/data/coast.json`.
 
-The model on the Orrery page is [The Orrery](https://sketchfab.com/3d-models/the-orrery-3f9ba062d53c43a8b019b5d0ad063c81) by Amatsukast, under [CC BY-NC-SA 4.0](public/licenses/orrery.txt): it may only be used while the site is not commercial. The motions of the planets come from [JPL's approximate elements](https://ssd.jpl.nasa.gov/planets/approx_pos.html).
+The model on the Orrery page is [The Orrery](https://sketchfab.com/3d-models/the-orrery-3f9ba062d53c43a8b019b5d0ad063c81) by Amatsukast, under [CC BY-NC-SA 4.0](public/licenses/orrery.txt): it may only be used while the site is not commercial. Its picture, `src/pictures/encyclopedia/orrery.jpg`, comes under the same licence. The motions of the planets come from [JPL's approximate elements](https://ssd.jpl.nasa.gov/planets/approx_pos.html).

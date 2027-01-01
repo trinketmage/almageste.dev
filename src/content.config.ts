@@ -15,6 +15,8 @@ export const collections = {
 		loader: docsLoader(),
 		schema: docsSchema({
 			extend: z.object({
+				/** The title in search results, where the page's own would not say enough. Google shows about 60 characters */
+				searchTitle: z.string().optional(),
 				/** An article can belong to several domains; it is listed under each */
 				domains: z.array(z.enum(DOMAINS)).default([]),
 				/** For a definition: other words that lead to it */

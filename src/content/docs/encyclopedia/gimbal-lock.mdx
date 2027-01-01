@@ -1,5 +1,6 @@
 ---
 title: Gimbal lock
+searchTitle: What is gimbal lock? A 3D explanation, and how to avoid it
 description: The loss of one direction of rotation when two of the three axes of a mount line up.
 aliases: [gimbal]
 wikipedia: https://en.wikipedia.org/wiki/Gimbal_lock
@@ -7,9 +8,19 @@ domains: [core, space]
 related: [quaternions, encyclopedia/quaternion]
 ---
 
+import WhyQuaternions from '../../../components/WhyQuaternions.astro';
+
 A gimbal is a ring that turns about one axis. Three of them, one inside another, can point an instrument in any direction. When the middle ring turns by 90°, the axes of the outer and inner rings become parallel. Both then produce the same rotation, and one direction of movement is missing until the rings move apart.
 
 Nothing has to be stuck. The mount can still reach every orientation, but near the lock a small movement of the instrument needs a very large and fast movement of the rings.
+
+## See it happen
+
+Each of the three rings below turns one angle. In the second step two of them line up, and two sliders do the same thing.
+
+<WhyQuaternions steps={2} />
+
+## In calculations
 
 The same thing happens to calculations that describe an orientation by three angles, such as yaw, pitch and roll. When the pitch is 90°, yaw and roll turn about the same axis.
 

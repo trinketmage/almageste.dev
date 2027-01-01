@@ -1,11 +1,15 @@
 ---
 /** Why orientations are stored as quaternions, in four steps and in 3D. The scene loads only when it comes near the screen. */
+interface Props {
+	/** How many of the steps to show. The first two explain gimbal lock */
+	steps?: number;
+}
 const angles = [
 	{ name: 'yaw', label: 'Yaw', min: -180, max: 180 },
 	{ name: 'pitch', label: 'Pitch', min: -90, max: 90 },
 	{ name: 'roll', label: 'Roll', min: -180, max: 180 },
 ];
-const steps = [
+const all = [
 	{
 		title: 'Three rings, three angles',
 		text: 'One way to describe how a spacecraft is turned is with three angles. Give each angle a ring: yaw turns the nose left and right, pitch tips it up and down, and roll spins the craft about its nose. The rings sit inside one another, and each one carries the rings inside it.',
@@ -35,6 +39,7 @@ const steps = [
 		],
 	},
 ];
+const steps = all.slice(0, Astro.props.steps);
 ---
 
 <why-quaternions class="not-content">

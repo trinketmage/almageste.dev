@@ -1,5 +1,6 @@
 ---
 title: Declination
+searchTitle: 'Declination in astronomy: definition and examples'
 description: The latitude of the sky, the angle of a star north or south of the celestial equator.
 aliases: [dec]
 wikipedia: https://en.wikipedia.org/wiki/Declination
@@ -7,8 +8,43 @@ domains: [space]
 related: [quaternions, encyclopedia/right-ascension]
 ---
 
+import { star } from '../../../data/named-stars';
+
+export const PARIS = 48.86;
+export const degrees = (value, digits = 1) => `${Math.abs(value) < 0.05 ? '' : value < 0 ? '−' : '+'}${Math.abs(value).toFixed(digits)}°`;
+export const seen = ['Polaris', 'Capella', 'Vega', 'Sirius', 'Canopus'].map(star).map(({ name, dec }) => ({ name, dec, top: 90 - Math.abs(PARIS - dec), always: dec > 90 - PARIS }));
+
 Declination, written $\delta$, runs from +90° at the north celestial pole, through 0° on the celestial equator, to −90° at the south celestial pole. With right ascension it gives the position of a star.
 
 Polaris, the North Star, has a declination of 89.3°, less than one degree from the pole.
 
-A star passes straight overhead at the places whose latitude equals its declination. Seen from a northern latitude $\varphi$, stars with a declination above $90° - \varphi$ never set.
+It is measured in degrees, and the degree is divided as on a map: 60 arcminutes (′) make a degree, and 60 arcseconds (″) an arcminute. Vega, at +38° 47′, is 38 + 47/60 = 38.8° north of the celestial equator.
+
+## Which stars you can see
+
+A star passes straight overhead at the places whose latitude equals its declination. Seen from a latitude $\varphi$, a star of declination $\delta$ climbs at most to a height of
+
+$$
+90° - |\varphi - \delta|
+$$
+
+above the horizon. If the result is negative, the star never rises there. In the northern hemisphere, stars with a declination above $90° - \varphi$ never set. From Paris, at a latitude of 48.9°:
+
+<table>
+	<thead>
+		<tr><th>Star</th><th>Declination</th><th>Greatest height in Paris</th></tr>
+	</thead>
+	<tbody>
+		{seen.map(({ name, dec, top, always }) => (
+			<tr><td>{name}</td><td>{degrees(dec)}</td><td>{top < 0 ? 'Never rises' : `${Math.round(top)}°${always ? ', and it never sets' : ''}`}</td></tr>
+		))}
+	</tbody>
+</table>
+
+## The Sun's declination
+
+The declination of a star changes by less than half a degree in a lifetime. The Sun's changes all year, because the Earth's axis leans by 23.4°. It is 0° at the equinoxes, +23.4° at the June solstice and −23.4° at the December solstice. This is what makes summer days long and winter days short.
+
+## Not the declination of a compass
+
+On maps and in navigation, *magnetic declination* is something else: the angle between true north and the north that a compass shows.

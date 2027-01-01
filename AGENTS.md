@@ -8,6 +8,13 @@ astro dev --background
 
 Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`.
 
+## Adding or changing a page
+
+Follow "Add an article" or "Add a definition" in README.md. The build writes the sitemap, the metadata, the social card and the dates of every page: never edit them by hand. Two things need writing for each new page:
+
+- `searchTitle`, in the words people type into a search engine, about 60 characters
+- `description`, one sentence of 50 to 160 characters
+
 ## Documentation
 
 Full documentation: https://docs.astro.build

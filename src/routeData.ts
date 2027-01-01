@@ -1,10 +1,25 @@
-import { defineRouteMiddleware } from '@astrojs/starlight/route-data';
+import { defineRouteMiddleware, type StarlightRouteData } from '@astrojs/starlight/route-data';
 import { DOMAINS } from './domains';
-import { getArticles } from './lib/articles';
+import { getArticles, getDefinitions, isDefinition } from './lib/articles';
+import { pageHistory } from './lib/history';
+import { inScript, linkedData } from './lib/seo';
 
-/** The sidebar: the encyclopedia page, then the articles by domain; one in several domains shows under each. */
-export const onRequest = defineRouteMiddleware(async ({ locals, url }) => {
+type Head = StarlightRouteData['head'];
+
+/** Gives a tag of the head a new value, or adds it. */
+function put(head: Head, name: 'name' | 'property', key: string, content: string) {
+	const tag = head.find(({ tag, attrs }) => tag === 'meta' && attrs?.[name] === key);
+	if (tag) tag.attrs!.content = content;
+	else head.push({ tag: 'meta', attrs: { [name]: key, content }, content: '' });
+}
+
+/**
+ * The sidebar: the encyclopedia page, then the articles by domain; one in several domains shows under each.
+ * Then what search engines and social networks read in the head of the page.
+ */
+export const onRequest = defineRouteMiddleware(async ({ locals, url, site }) => {
 	const route = locals.starlightRoute;
+	const { t } = locals;
 	const articles = await getArticles(route.locale);
 	const here = url.pathname.replace(/\/?$/, '/');
 	const link = (label: string, href: string) => ({
@@ -18,7 +33,7 @@ export const onRequest = defineRouteMiddleware(async ({ locals, url }) => {
 
 	const domains = DOMAINS.map((domain) => ({
 		type: 'group' as const,
-		label: locals.t(`domain.${domain}`),
+		label: t(`domain.${domain}`),
 		collapsed: false,
 		badge: undefined,
 		entries: articles
@@ -26,6 +41,47 @@ export const onRequest = defineRouteMiddleware(async ({ locals, url }) => {
 			.map(({ title, href }) => link(title, href)),
 	})).filter((group) => group.entries.length > 0);
 
-	const encyclopedia = `/${route.locale ? `${route.locale}/` : ''}encyclopedia/`;
-	route.sidebar = [link(locals.t('encyclopedia.title'), encyclopedia), ...domains];
+	const home = `/${route.locale ? `${route.locale}/` : ''}`;
+	const encyclopedia = `${home}encyclopedia/`;
+	route.sidebar = [link(t('encyclopedia.title'), encyclopedia), ...domains];
+
+	const { head, entry, siteTitle } = route;
+	const id = entry.id || 'index';
+	if (id === '404') return;
+	const { title, description = '', searchTitle = title, domains: own = [], aliases = [], wikipedia } = entry.data;
+	const address = (path: string) => new URL(path, site).href;
+	const definition = isDefinition(id);
+	const card = address(`/cards/${id}.jpg`);
+	const { published, modified } = pageHistory(id) ?? {};
+	if (own.length && modified) route.lastUpdated = new Date(modified);
+
+	head.find(({ tag }) => tag === 'title')!.content = searchTitle.includes(siteTitle) ? searchTitle : `${searchTitle} | ${siteTitle}`;
+	put(head, 'property', 'og:title', searchTitle);
+	put(head, 'property', 'og:type', own.length ? 'article' : 'website');
+	put(head, 'property', 'og:image', card);
+	put(head, 'property', 'og:image:width', '1200');
+	put(head, 'property', 'og:image:height', '630');
+	put(head, 'property', 'og:image:alt', `${title}. ${description}`);
+	put(head, 'name', 'robots', 'max-image-preview:large');
+
+	const words = id === 'encyclopedia' ? await getDefinitions(route.locale) : undefined;
+	const data = linkedData(
+		{
+			id,
+			url: address(here),
+			title,
+			description,
+			language: route.lang,
+			card,
+			published,
+			modified,
+			domains: own.map((domain) => t(`domain.${domain}`)),
+			aliases,
+			wikipedia,
+			parent: definition ? { title: t('encyclopedia.title'), url: address(encyclopedia) } : undefined,
+			words: words?.map(({ title, description, href }) => ({ title, description, url: address(href) })),
+		},
+		{ name: siteTitle, url: address(home), description }
+	);
+	head.push({ tag: 'script', attrs: { type: 'application/ld+json' }, content: inScript(data) });
 });
