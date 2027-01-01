@@ -1,0 +1,61 @@
+---
+title: Hypatia
+searchTitle: Who was Hypatia of Alexandria? Her work and her cone
+description: Mathematician, astronomer and philosopher, who taught in Alexandria around the year 400 and wrote commentaries on the great works of Greek mathematics.
+aliases: [Hypatia of Alexandria]
+wikipedia: https://en.wikipedia.org/wiki/Hypatia
+domains: [core, space]
+person: { name: Ὑπατία, language: grc, born: about 370, died: 415 }
+related: [encyclopedia/ptolemy, encyclopedia/almagest, encyclopedia/epicycle]
+template: splash
+---
+
+import { Code } from '@astrojs/starlight/components';
+import Hypatia from '../../../components/people/Hypatia.astro';
+import { LEAN } from '../../../lib/conics';
+import { region } from '../../../lib/region';
+import source from '../../../lib/conics.ts?raw';
+
+<Hypatia />
+
+## One cone, four curves
+
+Hypatia wrote a commentary on the *Conics* of Apollonius, the book that gave the ellipse, the parabola and the hyperbola their names. Her commentary is lost.[^wikipedia] Its subject is above: a cone of light, and a plane that cuts it.
+
+Every grain of light on the cut keeps to one straight line of the cone. Tilt the plane, and the grains run along their lines to stay on it. At first the circle only stretches. At {90 - LEAN} degrees the plane is parallel to one of the lines and never meets it: the curve no longer closes, and it is a parabola. Tilt a little more, and the grains that left through the top come back from below, on the other half of the cone. They are the second branch of a hyperbola.
+
+One number tells the curves apart, the **eccentricity**. If the plane is tilted by $\beta$, and the lines of the cone lean by $\alpha$ from its axis, it is
+
+$$
+e = \frac{\sin\beta}{\cos\alpha}
+$$
+
+| Curve | Eccentricity |
+| --- | --- |
+| Circle | 0 |
+| Ellipse | between 0 and 1 |
+| Parabola | 1 |
+| Hyperbola | more than 1 |
+
+<Code code={region(source, 'cut')} lang="ts" title="Where a line of the cone meets the plane" />
+
+Press “Face the cut” to look straight at the plane and see the true shape of the curve.
+
+Nearly twelve centuries after her death, Kepler found that the planets move on ellipses. The curves of the *Conics* had become the shapes of orbits.
+
+## Her work
+
+Hypatia learned mathematics from her father, Theon of Alexandria. By about the year 400 she was the head of a school of philosophy in the city,[^mactutor] and students came from far away to hear her.[^wikipedia]
+
+Nothing we have says that she made discoveries of her own. She did something else that mathematics needs: she corrected the great books, explained them and taught them. Theon's commentary on the third book of the *Almagest* names its edition as “revised by my daughter Hypatia, the philosopher”. She also wrote on the *Arithmetica* of Diophantus, and part of what she added may survive inside the text we read today.[^wikipedia]
+
+One of her students, Synesius, kept writing to her after he had left. In his letters he asks for her help with an astrolabe, and with an instrument to measure the density of liquids.[^mactutor]
+
+## Her death
+
+In 415 the Roman prefect of Alexandria, Orestes, and its bishop, Cyril, were fighting over who ruled the city. Hypatia was a friend of Orestes. In March a Christian mob seized her and killed her.[^mactutor]
+
+Her students had been pagans and Christians alike. Her death shocked the empire, and she has been remembered ever since.[^wikipedia]
+
+[^wikipedia]: [Hypatia](https://en.wikipedia.org/wiki/Hypatia), Wikipedia, and [Apollonius of Perga](https://en.wikipedia.org/wiki/Apollonius_of_Perga).
+[^mactutor]: J. J. O'Connor and E. F. Robertson, [Hypatia](https://mathshistory.st-andrews.ac.uk/Biographies/Hypatia/), MacTutor History of Mathematics Archive, University of St Andrews.
