@@ -1,0 +1,112 @@
+---
+title: Mercury retrograde, not guilty
+searchTitle: 'Mercury retrograde: what it means, and is it happening today?'
+description: Three or four times a year Mercury seems to go backwards in the sky, and gets the blame for your ex, your printer and your flight.
+domains: [space]
+related: [encyclopedia/ptolemy, encyclopedia/epicycle, encyclopedia/almagest]
+---
+
+import { Code } from '@astrojs/starlight/components';
+import MercuryRetrograde from '../../components/MercuryRetrograde.astro';
+import MercuryTrial from '../../components/MercuryTrial.astro';
+import { region } from '../../lib/region';
+import { car, share, stretches } from '../../lib/retrograde';
+import source from '../../lib/retrograde.ts?raw';
+import { between } from '../../lib/trial';
+
+export const year = new Date().getUTCFullYear();
+export const percent = Math.round(share() * 100);
+
+Your ex has texted. The printer has died. You have replied to all. And somebody nearby nods wisely and says it: “Mercury is in retrograde.”
+
+The accused is a ball of rock. It has never met your ex. It does not print. It has asked for a fair trial, and this page is it.
+
+## Do you know what it means?
+
+Be honest. It is quite possible to nod wisely without knowing.
+
+**Retrograde means going backwards.** The word is Latin: *retro*, backwards, and *gradus*, a step.[^word]
+
+Night after night, Mercury moves a little among the stars, nearly always in the same direction. But three or four times a year it seems to stop, turn round, and go the other way for about three weeks. Then it stops again and carries on as before. Those three weeks are “Mercury in retrograde”.
+
+That is all of it. It is not a mood, an illness, or a setting on your phone. A planet looks as if it were walking backwards, and for this it is accused of everything.
+
+## The court will check your alibi
+
+Tell the court what happened, and when. It will look up where Mercury was that day.
+
+<MercuryTrial />
+
+## The evidence looks bad
+
+Here is the accused during one year, seen from the Earth. The thread is its path, and the red parts are where it goes backwards.
+
+<MercuryRetrograde />
+
+So it does happen. Mercury slows down, stops, and walks back, like somebody who has left the oven on. Then it sets off again as if nothing had happened. Most suspicious.
+
+**Now move the slider from the Earth to the Sun.**
+
+The red is gone. All of it. Seen from the Sun, Mercury has never taken a single step back. It goes round in 88 days, always the same way, and the oven is fine.
+
+## What really happened
+
+Stand beside a running track and watch one runner. On the far side they go from left to right. Then they come round the bend, and on the near side they go from right to left. You do not shout that the runner is in retrograde. You do not cancel a meeting.
+
+Mercury is that runner. It goes around the Sun four times while we go around once. Each time it overtakes us on the inside, it is on the near side of the track, and for three weeks it seems to go the wrong way. That is the whole mystery.
+
+It also works in the other direction. Whenever Mercury goes backwards in our sky, the Earth goes backwards in the sky of Mercury, at exactly the same moment. If anybody lives there, their printer has just died, and they know whose fault it is.
+
+The defence submits its entire astrology, in code:
+
+<Code code={region(source, 'blame')} lang="ts" title="Is Mercury in retrograde?" />
+
+## The expert witness worked for both sides
+
+Ptolemy spent years on this problem, in Alexandria, around the year 150. In the *Almagest* he explains the walk backwards with circles on circles, well enough to say when the next one comes.
+
+Then he wrote a second book, about what the planets do to our lives. He saw the two as companions.[^mactutor] So the same man built the best tool of his time for knowing when Mercury turns back, and a handbook for people who worry about the planets. Today this is called a business model.
+
+## One bad day in five
+
+Mercury goes backwards on {percent}% of all days. So about one disaster in five falls in a retrograde without any help from Mercury. You could blame Thursdays with almost the same success: they cover 14%.
+
+One wedding in five falls there too, and so does one pay rise in five, and one parking space right in front of the door. Nobody has ever found that parking space and whispered: “Mercury must be in retrograde.”
+
+But perhaps it pulls on us? It does. When it is nearest, Mercury pulls on you as hard as a car parked {car(82_100_000).toFixed(1)} metres away. Nobody checks the car park before signing a contract.
+
+There may be one place where the retrograde does something. A working paper on the stock markets of 48 countries found that they did worse while Mercury went backwards. Its authors do not suspect the planet. They suspect the investors, who believe in it and stay away.[^hermes] A study of India found the opposite,[^india] and one of the United States found calmer markets.[^states] Mercury cannot please everybody.
+
+Meanwhile, averaged over time, Mercury is the planet nearest to the Earth. Venus comes closer now and then, but it does not stay.[^closest] Our most faithful neighbour, and look how we talk about it.
+
+## A calendar of excuses
+
+Please use them responsibly.
+
+<table>
+	<thead>
+		<tr><th>Mercury looks guilty</th><th>For</th></tr>
+	</thead>
+	<tbody>
+		{[year, year + 1].flatMap(stretches).map(({ start, end }) => (
+			<tr><td>{between(start, end)}</td><td>{Math.round((end - start) / 86_400_000)} days</td></tr>
+		))}
+	</tbody>
+</table>
+
+The dates are in universal time, so yours may differ by a day. They are worked out on this site from NASA's orbits of Mercury and the Earth,[^jpl] and for 2027 they agree with the published times to within a quarter of an hour.
+
+## The verdict
+
+Not guilty. There is no scientific evidence that a planet going backwards in the sky does anything to you.[^planetary]
+
+Mercury leaves the court a free planet, and it leaves forwards. The printer stays in custody.
+
+[^word]: [Retrograde](https://en.wiktionary.org/wiki/retrograde), Wiktionary.
+[^mactutor]: J. J. O'Connor and E. F. Robertson, [Claudius Ptolemy](https://mathshistory.st-andrews.ac.uk/Biographies/Ptolemy/), MacTutor History of Mathematics Archive, University of St Andrews.
+[^hermes]: Yanling Qi, Hang Wang and Bohui Zhang, [Long Live Hermes! Mercury Retrograde and Equity Prices](https://www.acem.sjtu.edu.cn/sffs/2021s/pdf/paper5.pdf), working paper, 2020.
+[^india]: Ashish Mahendra, Shiba Prasad Mohanty and S. Sudalaimuthu, [Financial Astrology and Behavioral Bias: Evidence from India](https://doi.org/10.1007/s10690-020-09310-8), Asia-Pacific Financial Markets, 2020.
+[^states]: Aurora Murgea, [Mercury Retrograde Effect in Capital Markets: Truth or Illusion?](https://ideas.repec.org/a/wun/timjeb/tjebv09y2016i01a04.html), Timisoara Journal of Economics and Business, 2016.
+[^closest]: Tom Stockman, Gabriel Monroe and Samuel Cordner, [Venus is not Earth's closest neighbor](https://physicstoday.aip.org/opinion/venus-is-not-earths-closest-neighbor), Physics Today, March 2019.
+[^jpl]: [Approximate positions of the planets](https://ssd.jpl.nasa.gov/planets/approx_pos.html), Jet Propulsion Laboratory, NASA.
+[^planetary]: Kate Howells, [What does “Mercury in retrograde” actually mean?](https://www.planetary.org/articles/what-does-mercury-in-retrograde-actually-mean), The Planetary Society, April 2023.

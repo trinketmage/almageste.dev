@@ -51,3 +51,10 @@ export function seen(body: Body, earth: Body, time: number, from: number) {
 	return [x - from * ex, y - from * ey];
 }
 // #endregion
+
+/** Whether a body goes round the other way, seen from there */
+export function backwards(body: Body, earth: Body, time: number, from: number): boolean {
+	const [x, y] = seen(body, earth, time, from);
+	const [nextX, nextY] = seen(body, earth, time + 1e-5, from);
+	return x * nextY - y * nextX < 0;
+}

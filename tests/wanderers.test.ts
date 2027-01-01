@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { seen, wanderers } from '../src/lib/wanderers.ts';
+import { backwards, seen, wanderers } from '../src/lib/wanderers.ts';
 
 const near = (actual: number, expected: number, tolerance: number) =>
 	assert.ok(Math.abs(actual - expected) < tolerance, `${actual} is not within ${tolerance} of ${expected}`);
@@ -36,4 +36,15 @@ test('Venus comes back to the same place after eight years', () => {
 	const [x, y] = seen(body.Venus, body.Earth, 0, 1);
 	const [later, laterY] = seen(body.Venus, body.Earth, -8, 1);
 	near(Math.hypot(x - later, y - laterY), 0, 0.05);
+});
+
+test('from the Sun nothing goes backwards; from the Earth Mercury does, one day in five', () => {
+	const bodies = wanderers(new Date('2027-01-01T12:00Z'));
+	const [mercury, earth] = ['Mercury', 'Earth'].map((name) => bodies.find((body) => body.name === name)!);
+	const times = Array.from({ length: 20_000 }, (_, i) => i / 1000);
+	assert.equal(times.filter((time) => backwards(mercury, earth, time, 0)).length, 0);
+	const share = times.filter((time) => backwards(mercury, earth, time, 1)).length / times.length;
+	assert.ok(share > 0.17 && share < 0.22, String(share));
+	// And seen from Mercury, the Earth goes backwards at the same moments
+	for (const time of times) assert.equal(backwards(mercury, earth, time, 1), backwards(earth, mercury, time, 1));
 });
