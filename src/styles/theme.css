@@ -2,8 +2,46 @@
  * Night ink, vellum lettering, and minium: the red lead scribes used for rubrics.
  * Serif for reading, monospace for code, numbers and controls, KaTeX's own faces for formulas.
  */
+
+/* Until Garamond arrives: a font the device has, scaled to take the same room, so that no line moves */
+@font-face {
+	font-family: 'Georgia as Garamond';
+	src: local('Georgia');
+	size-adjust: 85.8%;
+	ascent-override: 117.7%;
+	descent-override: 35%;
+	line-gap-override: 0%;
+}
+@font-face {
+	font-family: 'Georgia as Garamond';
+	font-style: italic;
+	src: local('Georgia Italic'), local('Georgia-Italic');
+	size-adjust: 81.3%;
+	ascent-override: 124.3%;
+	descent-override: 36.9%;
+	line-gap-override: 0%;
+}
+/* Android */
+@font-face {
+	font-family: 'Noto Serif as Garamond';
+	src: local('Noto Serif'), local('NotoSerif');
+	size-adjust: 80.5%;
+	ascent-override: 125.5%;
+	descent-override: 37.3%;
+	line-gap-override: 0%;
+}
+@font-face {
+	font-family: 'Noto Serif as Garamond';
+	font-style: italic;
+	src: local('Noto Serif Italic'), local('NotoSerif-Italic');
+	size-adjust: 79.5%;
+	ascent-override: 127.1%;
+	descent-override: 37.8%;
+	line-gap-override: 0%;
+}
+
 :root {
-	--sl-font: 'EB Garamond Variable', 'EB Garamond', Georgia, serif;
+	--sl-font: 'EB Garamond Variable', 'EB Garamond', 'Georgia as Garamond', 'Noto Serif as Garamond', Georgia, serif;
 	--sl-font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
 	--sl-color-white: #f3eee2;
