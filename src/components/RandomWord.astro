@@ -1,0 +1,23 @@
+---
+/** A word of the encyclopedia, proposed where nothing is searched yet. Empty until `propose` fills it. */
+import { getDefinitions } from '../lib/articles';
+
+const words = (await getDefinitions(Astro.locals.starlightRoute.locale)).map(({ title, href }) => [title, href]);
+---
+
+<p class="random-word" data-words={JSON.stringify(words)} data-pagefind-ignore hidden>{Astro.locals.t('encyclopedia.random')} <a></a></p>
+
+<style>
+	p {
+		font-size: 1.125rem;
+		color: var(--sl-color-gray-3);
+	}
+	a {
+		color: var(--sl-color-text-accent);
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.2em;
+	}
+	a:hover {
+		color: var(--sl-color-white);
+	}
+</style>

@@ -13,6 +13,7 @@
 	"encyclopedia.search": "Look up a word",
 	"encyclopedia.example": "What is a quaternion?",
 	"encyclopedia.ignore": "a an the is are was what's who how why does do did exist exists of mean means meaning define definition explain",
+	"encyclopedia.random": "Or a word at random:",
 	"encyclopedia.wikipedia": "Read more on Wikipedia",
 	"encyclopedia.elsewhere": "Search Wikipedia for “{{word}}”",
 	"encyclopedia.articles": "In the articles",
