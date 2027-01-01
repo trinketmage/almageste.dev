@@ -41,16 +41,20 @@ A check on the numbers catches only the first case:
 
 ## Who puts what first
 
+<div class="compact">
+
 | | First | The Eiffel Tower |
 | --- | --- | --- |
 | Ships and aircraft | Latitude | 48°51.50′N 002°17.67′E |
 | Google Maps | Latitude | `{ lat: 48.8584, lng: 2.2945 }` |
 | Leaflet | Latitude | `[48.8584, 2.2945]` |
-| Links that open a map | Latitude | `geo:48.8584,2.2945` |
+| Links that open a map | Latitude | <code>geo:48.8584,<wbr />2.2945</code> |
 | Mapbox, MapLibre, deck.gl | Longitude | `[2.2945, 48.8584]` |
 | GeoJSON, and so Turf | Longitude | `[2.2945, 48.8584]` |
 | PostGIS | Longitude | `ST_Point(2.2945, 48.8584)` |
 | KML, for Google Earth | Longitude | `2.2945,48.8584` |
+
+</div>
 
 GeoJSON leaves no doubt: longitude and latitude, “precisely in that order”.[^geojson] Others are harder to pin down:
 
@@ -64,13 +68,17 @@ GeoJSON leaves no doubt: longitude and latitude, “precisely in that order”.[
 
 Few projects stay on one side. Each platform has its own order, so the same position often changes order several times on its way. Here is the Eiffel Tower in an ordinary project:
 
+<div class="compact">
+
 | Step | First | What it looks like |
 | --- | --- | --- |
 | Copied from Google Maps | Latitude | `48.8584, 2.2945` |
 | Stored in PostGIS | Longitude | `ST_Point(2.2945, 48.8584)` |
 | Shown by a Leaflet marker | Latitude | `[48.8584, 2.2945]` |
 | Measured with Turf | Longitude | `[2.2945, 48.8584]` |
-| Opened in a phone's map | Latitude | `geo:48.8584,2.2945` |
+| Opened in a phone's map | Latitude | <code>geo:48.8584,<wbr />2.2945</code> |
+
+</div>
 
 Five steps, four swaps. Each one is a single line of code. The hard part is knowing whether it has already been done, because nothing in the numbers says so.
 
@@ -105,6 +113,7 @@ The two numbers do not measure the same thing either. One minute of latitude is 
 
 A ship leaves Brest, in France, for New York. Somebody has entered the destination the wrong way round.
 
+<div class="compact">
 <table>
 	<thead>
 		<tr><th></th><th>Destination</th><th>Course</th><th>Distance</th></tr>
@@ -114,6 +123,7 @@ A ship leaves Brest, in France, for New York. Somebody has entered the destinati
 		<tr><td>Swapped</td><td>{position(swapped(newYork))}</td><td>{Math.round(course(brest, swapped(newYork)))}°, to the south</td><td>{km(brest, swapped(newYork))}</td></tr>
 	</tbody>
 </table>
+</div>
 
 The second ship is pointing at Spain, and its destination is on the ice of Antarctica. The course is the one to steer at the start, and comes from this function:
 
@@ -123,12 +133,16 @@ Look at `atan2(east, north)`. In mathematics it is `atan2(y, x)`, and on a map $
 
 So these are two complete systems, and the order of the coordinates is only one part of each:
 
+<div class="compact">
+
 | | Navigation | Mathematics |
 | --- | --- | --- |
 | First number | North: latitude | East: longitude, $x$ |
 | Second number | East: longitude | North: latitude, $y$ |
 | Angles start at | North | East |
 | Angles turn | Clockwise | Anticlockwise |
+
+</div>
 
 In both, the angle goes from the first axis towards the second. Both are right. The trouble begins when half of one meets half of the other: a mathematical angle used as a course sends a ship bound for the north to the east.
 

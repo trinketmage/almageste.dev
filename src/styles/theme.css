@@ -148,6 +148,29 @@ mobile-starlight-toc {
 	line-height: 1.4;
 }
 
+/* Around tables with long values, which would be cut off on a phone */
+@media (max-width: 30rem) {
+	.compact table:not(:where(.not-content *)) {
+		font-size: 1rem;
+	}
+
+	.compact :is(th, td):not(:where(.not-content *)) {
+		padding-inline: 0.375rem;
+	}
+
+	.compact :is(th, td):first-child:not(:where(.not-content *)) {
+		padding-inline-start: 0;
+	}
+
+	.compact :is(th, td):last-child:not(:where(.not-content *)) {
+		padding-inline-end: 0;
+	}
+
+	.compact td code:not(:where(.not-content *)) {
+		padding-inline: 0.25rem;
+	}
+}
+
 .katex {
 	font-size: 1.08em;
 }
