@@ -1,0 +1,157 @@
+---
+title: Latitude or longitude first?
+searchTitle: 'Lat, lon or lon, lat? Coordinate order in maps and navigation'
+description: Navigators and Google Maps put latitude first, Mapbox and GeoJSON longitude. Mix them up, and the Eiffel Tower is in the Indian Ocean.
+domains: [core, space]
+related: [encyclopedia/great-circle, encyclopedia/right-ascension, encyclopedia/ptolemy]
+---
+
+import { Code } from '@astrojs/starlight/components';
+import SwappedMap from '../../components/SwappedMap.astro';
+import { apart, course, PLACES, position, swapped } from '../../lib/coordinates';
+import source from '../../lib/coordinates.ts?raw';
+import { region } from '../../lib/region';
+
+export const named = (name) => PLACES.find((place) => place.name === name);
+export const tower = named('The Eiffel Tower');
+export const brest = { lat: 48.3904, lng: -4.4861 };
+export const newYork = named('New York');
+export const km = (from, to) => `${(Math.round(apart(from, to) / 10) * 10).toLocaleString('en-GB')} km`;
+export const share = Math.cos((tower.lat * Math.PI) / 180);
+
+The Eiffel Tower stands at 48.8584, 2.2945. Give those two numbers to [Google Maps](https://www.google.com/maps/search/?api=1&query=48.8584,2.2945) and it shows you Paris. Give them to [Mapbox](https://www.mapbox.com/), in the same order, and it shows you the Indian Ocean, off the coast of Somalia, {km(tower, swapped(tower))} away.
+
+Neither reports an error, because neither has made one. Google Maps reads the latitude first. Mapbox reads the longitude first.
+
+## Two numbers, two places
+
+<SwappedMap />
+
+Swapping the numbers reflects the map in the dashed line, where latitude and longitude are equal. What happens next depends on where you started:
+
+- **More than 90° east or west**, the longitude is too large to be a latitude. Tokyo, Sydney and San Francisco are out there. Mapbox stops with an error.[^mapbox] Google Maps moves the point to a pole and says nothing.[^google]
+- **Closer than that**, the swapped numbers are a real place, and no program can object. All of Europe, Africa and South America is in this part.
+- **Near the dashed line**, the wrong place even looks right. Cairo's numbers lead to Alexandria, and those of Alexandria to the outskirts of Cairo.
+
+**Now press “Swap the whole map”.** The countries lie on their sides, mirrored. If your own data ever looks like this, you know what happened.
+
+A check on the numbers catches only the first case:
+
+<Code code={region(source, 'order')} lang="ts" title="Which order is it?" />
+
+## Who puts what first
+
+| | First | The Eiffel Tower |
+| --- | --- | --- |
+| Ships and aircraft | Latitude | 48°51.50′N 002°17.67′E |
+| Google Maps | Latitude | `{ lat: 48.8584, lng: 2.2945 }` |
+| Leaflet | Latitude | `[48.8584, 2.2945]` |
+| Links that open a map | Latitude | `geo:48.8584,2.2945` |
+| Mapbox, MapLibre, deck.gl | Longitude | `[2.2945, 48.8584]` |
+| GeoJSON, and so Turf | Longitude | `[2.2945, 48.8584]` |
+| PostGIS | Longitude | `ST_Point(2.2945, 48.8584)` |
+| KML, for Google Earth | Longitude | `2.2945,48.8584` |
+
+GeoJSON leaves no doubt: longitude and latitude, “precisely in that order”.[^geojson] Others are harder to pin down:
+
+- **Google** puts latitude first in Google Maps, and longitude first in KML.[^kml]
+- **Elasticsearch** reads the same field in both ways: latitude first in a text, longitude first in an array.[^elastic]
+- **WMS**, a standard for serving maps, changed its mind. With the usual coordinates, EPSG:4326, version 1.1.1 puts longitude first and version 1.3.0 latitude.[^geoserver]
+- **RFC 1712**, a proposal from 1994 for publishing positions on the internet, swapped the words themselves. Its longitude runs from −90 to 90, north of the equator.[^rfc]
+- **This site** does both. Its coastlines are stored with longitude first, and its great-circle distance takes latitude first.
+
+## Back and forth
+
+Few projects stay on one side. Each platform has its own order, so the same position often changes order several times on its way. Here is the Eiffel Tower in an ordinary project:
+
+| Step | First | What it looks like |
+| --- | --- | --- |
+| Copied from Google Maps | Latitude | `48.8584, 2.2945` |
+| Stored in PostGIS | Longitude | `ST_Point(2.2945, 48.8584)` |
+| Shown by a Leaflet marker | Latitude | `[48.8584, 2.2945]` |
+| Measured with Turf | Longitude | `[2.2945, 48.8584]` |
+| Opened in a phone's map | Latitude | `geo:48.8584,2.2945` |
+
+Five steps, four swaps. Each one is a single line of code. The hard part is knowing whether it has already been done, because nothing in the numbers says so.
+
+Two mistakes can also hide each other, since a second swap undoes the first. Forget to swap on the way into the database, and again on the way out, and the map looks right. Every position in the database is wrong, and nobody knows until another program reads it, or until somebody corrects one of the two mistakes.
+
+## Why navigators say latitude first
+
+For centuries, a ship at sea could measure only one of the two. Latitude could be read from the height of the Pole Star or the noon Sun.[^rmg] Longitude needs the time at a known place. The Earth turns 15° an hour, so a clock that is four minutes wrong puts the ship a whole degree away. No clock was good enough at sea before John Harrison's H4, which was tried on a voyage to Jamaica in 1761.[^harrison]
+
+Until then, captains *ran down the latitude*. They aimed well to one side of their port, sailed until they reached its latitude, and followed it east or west until they met land. Latitude was the number they had, and the most convincing theory is that this is why it still comes first.[^macwright]
+
+The other order is not an invention of programmers, though. Around the year 150, Ptolemy's *Geography* gave the position of thousands of places, with the longitude first and then the latitude.[^ptolemy] On his map, Scotland lies on its side. One scholar put it upright by exchanging the two numbers.[^marx]
+
+Astronomers use the same order. Right ascension, the longitude of the sky, comes before declination, its latitude.
+
+## How navigators avoid the mix-up
+
+They never write two bare numbers. At sea, the Eiffel Tower is at
+
+<p style="text-align: center; font-family: var(--sl-font-mono); font-size: 1.125rem">{position(tower)}</p>
+
+and each part of this says which number it is:
+
+- **The letters.** A number followed by N or S can only be a latitude, in any order.
+- **The zeros.** Latitude has two figures for its degrees and longitude has three, so 2° east is written 002°. Flight plans do the same without any signs: `4020N07205W`.[^faa]
+
+The third figure matters. In March 2015, in Sydney, the captain of an AirAsia X flight typed the longitude of the aircraft as 01519.8 east instead of 15109.8 east. That is 15° instead of 151°, an error of more than 11,000 km. The crew did not act on the alerts that followed. The aircraft was bound for Kuala Lumpur, and it landed in Melbourne.[^cnn] The two numbers had not been swapped, but the lesson is the same: a wrong longitude is still a valid one.
+
+The two numbers do not measure the same thing either. One minute of latitude is a nautical mile, 1,852 metres, almost exactly and everywhere. One minute of longitude is that long only at the equator, and shrinks with the cosine of the latitude. In Paris it is {share.toFixed(2)} of a nautical mile. This is why navigators measure distances along the side of a chart, and never along the bottom.
+
+## What a swap does to a course
+
+A ship leaves Brest, in France, for New York. Somebody has entered the destination the wrong way round.
+
+<table>
+	<thead>
+		<tr><th></th><th>Destination</th><th>Course</th><th>Distance</th></tr>
+	</thead>
+	<tbody>
+		<tr><td>As intended</td><td>{position(newYork)}</td><td>{Math.round(course(brest, newYork))}°, to the west</td><td>{km(brest, newYork)}</td></tr>
+		<tr><td>Swapped</td><td>{position(swapped(newYork))}</td><td>{Math.round(course(brest, swapped(newYork)))}°, to the south</td><td>{km(brest, swapped(newYork))}</td></tr>
+	</tbody>
+</table>
+
+The second ship is pointing at Spain, and its destination is on the ice of Antarctica. The course is the one to steer at the start, and comes from this function:
+
+<Code code={region(source, 'course')} lang="ts" title="Course along a great circle" />
+
+Look at `atan2(east, north)`. In mathematics it is `atan2(y, x)`, and on a map $y$ is north and $x$ is east, so the two seem to be the wrong way round. They are not. A navigator counts angles clockwise from north, and a mathematician anticlockwise from east. Exchange the axes, and one becomes the other. It is the same reflection as in the map above.
+
+So these are two complete systems, and the order of the coordinates is only one part of each:
+
+| | Navigation | Mathematics |
+| --- | --- | --- |
+| First number | North: latitude | East: longitude, $x$ |
+| Second number | East: longitude | North: latitude, $y$ |
+| Angles start at | North | East |
+| Angles turn | Clockwise | Anticlockwise |
+
+In both, the angle goes from the first axis towards the second. Both are right. The trouble begins when half of one meets half of the other: a mathematical angle used as a course sends a ship bound for the north to the east.
+
+## Keeping them apart in code
+
+- **Use names, not positions.** Google Maps and Mapbox both accept `{ lat, lng }` as it is. With names, there is no order to get wrong.
+- **Convert at the edge.** Keep one form everywhere inside the program. Change the order only where data comes in or goes out, in one place for each platform. Then there is no back and forth in between.
+- **Do not count on TypeScript.** The names in `[lng: number, lat: number]` are only labels. It accepts a `[lat: number, lng: number]` there without complaint.
+- **Test with Tokyo, not with Cairo.** Beyond 90° a swap is hard to miss. Near the dashed line it is hard to see.
+
+To remember which is which: say it like a sailor, *latitude, longitude*. Draw it like a mathematician, $x, y$, which is *longitude, latitude*.
+
+[^mapbox]: [Geography and geometry](https://docs.mapbox.com/mapbox-gl-js/api/geography/), Mapbox GL JS. The error is in [the code of LngLat](https://github.com/mapbox/mapbox-gl-js/blob/main/src/geo/lng_lat.ts).
+[^google]: [Coordinates](https://developers.google.com/maps/documentation/javascript/reference/coordinates), Maps JavaScript API, Google.
+[^geojson]: H. Butler and others, [The GeoJSON Format](https://www.rfc-editor.org/rfc/rfc7946#section-3.1.1), RFC 7946, 2016.
+[^kml]: [KML Reference](https://developers.google.com/kml/documentation/kmlreference), Google.
+[^elastic]: [Geopoint field type](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/geo-point), Elastic.
+[^geoserver]: [WMS basics](https://docs-archive.geoserver.org/stable/en/user/services/wms/basics.html), GeoServer.
+[^rfc]: C. Farrell and others, [DNS Encoding of Geographical Location](https://www.rfc-editor.org/rfc/rfc1712), RFC 1712, 1994, and [the erratum](https://www.rfc-editor.org/errata/eid541) that reports it.
+[^rmg]: [Traditional ways to determine a ship's position](https://www.rmg.co.uk/stories/maritime-history/traditional-ways-determine-ships-position), Royal Museums Greenwich.
+[^harrison]: [Longitude found: the story of Harrison's timekeepers](https://www.rmg.co.uk/stories/topics/harrisons-clocks-longitude-problem), Royal Museums Greenwich.
+[^macwright]: Tom MacWright, [lon lat lon lat](https://macwright.com/lonlat/), which also lists the order of many more programs.
+[^ptolemy]: Ptolemy, [Geography, prologue of Book II](https://penelope.uchicago.edu/Thayer/E/Gazetteer/Periods/Roman/_Texts/Ptolemy/2/Prologue*.html), translated by E. L. Stevenson, 1932.
+[^marx]: Christian Marx, [Rectification of position data of Scotland in Ptolemy's Geographike Hyphegesis](https://arxiv.org/abs/1511.06691), 2015. The scholar is I. A. Richmond.
+[^faa]: [FAA Form 7233-4, International Flight Plan](https://www.faa.gov/air_traffic/publications/atpubs/AIM_html/appendix_4.html), Aeronautical Information Manual, Federal Aviation Administration.
+[^cnn]: Bianca Britton, [AirAsia flight bound for Malaysia landed in Melbourne after pilot error](https://www.cnn.com/2016/09/07/aviation/airasia-melbourne-malaysia-error), CNN, September 2016, on the report of the Australian Transport Safety Bureau.
