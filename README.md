@@ -82,3 +82,5 @@ Star positions come from the Hipparcos catalogue (ESA, 1997), through [d3-celest
 The coastlines in Stuck on Earth come from [Natural Earth](https://www.naturalearthdata.com), which is in the public domain. `node scripts/coast.mjs` regenerates `src/data/coast.json`.
 
 The model on the Orrery page is [The Orrery](https://sketchfab.com/3d-models/the-orrery-3f9ba062d53c43a8b019b5d0ad063c81) by Amatsukast, under [CC BY-NC-SA 4.0](public/licenses/orrery.txt): it may only be used while the site is not commercial. Its picture, `src/pictures/encyclopedia/orrery.jpg`, comes under the same licence. The motions of the planets come from [JPL's approximate elements](https://ssd.jpl.nasa.gov/planets/approx_pos.html).
+
+The picture of the Almagest page, `src/pictures/encyclopedia/almagest.jpg`, is a detail of a ninth-century manuscript, [Grec 2389, folio 54r](https://essentiels.bnf.fr/fr/image/7f14dd9c-40d8-4277-8579-80ee346d45b6-almageste-ptolemee). Source: Bibliothèque nationale de France. Its [terms](https://www.bnf.fr/fr/reproduction-des-documents) make it free to use, with the source named, while the site is not commercial.

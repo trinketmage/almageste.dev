@@ -1,0 +1,93 @@
+---
+/** Mars on Ptolemy's two circles, seen from above and drawn at build time: no script, no canvas. */
+import { backwards, between, MARS, place } from '../lib/epicycle';
+
+const SIZE = 220;
+const LOOPS = 7; // 15 years, after which Mars is almost back where it started
+const NOW = 0.3; // the moment the circles are drawn at, in cycles
+
+const cycle = between(MARS);
+const half = backwards(MARS) / 2;
+const [large, small] = MARS;
+
+const at = ([x, y]: number[]) => [x, -y].map((c) => Number(c.toFixed(2)));
+const line = (from: number, to: number) => {
+	const steps = Math.ceil((to - from) / 6);
+	return `M${Array.from({ length: steps + 1 }, (_, i) => at(place(MARS, from + ((to - from) * i) / steps)).join(' ')).join('L')}`;
+};
+const path = line(-cycle / 2, (LOOPS - 0.5) * cycle);
+const back = Array.from({ length: LOOPS }, (_, i) => line(i * cycle - half, i * cycle + half)).join('');
+
+const [cx, cy] = at(place([large], NOW * cycle));
+const [mx, my] = at(place(MARS, NOW * cycle));
+---
+
+<figure class="not-content">
+	<svg viewBox={`${-SIZE / 2} ${-SIZE / 2} ${SIZE} ${SIZE}`} role="img" aria-label="The Earth at the centre of a large circle. A small circle sits on its edge and carries Mars. The path of Mars winds around the Earth and makes seven loops, each on the side nearest the Earth.">
+		<path class="path" d={path} />
+		<path class="back" d={back} />
+		<circle class="circle" r={large.radius} />
+		<circle class="circle" {cx} {cy} r={small.radius} />
+		<path class="arm" d={`M0 0L${cx} ${cy}L${mx} ${my}`} />
+		<circle class="centre" {cx} {cy} r="1" />
+		<circle class="earth" r="3" />
+		<circle class="mars" cx={mx} cy={my} r="2.4" />
+		<text x="0" y="10">Earth</text>
+		<text x={mx} y={my - 5}>Mars</text>
+	</svg>
+	<figcaption><slot /></figcaption>
+</figure>
+
+<style>
+	figure {
+		margin: 2rem 0;
+	}
+	svg {
+		display: block;
+		width: min(100%, 32rem);
+		height: auto;
+		margin-inline: auto;
+		fill: none;
+	}
+	.path {
+		stroke: var(--alm-grid);
+		stroke-width: 0.8;
+	}
+	.back {
+		stroke: var(--sl-color-accent);
+		stroke-width: 1.1;
+		stroke-linecap: round;
+	}
+	.circle {
+		stroke: var(--sl-color-gray-2);
+		stroke-width: 0.5;
+		stroke-dasharray: 2 1.6;
+	}
+	.arm {
+		stroke: var(--sl-color-gray-2);
+		stroke-width: 0.5;
+	}
+	.centre,
+	.earth {
+		fill: var(--alm-star);
+	}
+	.mars {
+		fill: var(--sl-color-accent);
+	}
+	text {
+		font-family: var(--sl-font);
+		font-style: italic;
+		font-size: 7px;
+		text-anchor: middle;
+		fill: var(--sl-color-white);
+		paint-order: stroke;
+		stroke: var(--sl-color-bg);
+		stroke-width: 2px;
+	}
+	figcaption {
+		margin-top: 1rem;
+		text-align: center;
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-3);
+	}
+</style>
