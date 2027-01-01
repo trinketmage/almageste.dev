@@ -17,10 +17,20 @@ export interface Page {
 	domains: string[];
 	aliases: string[];
 	wikipedia?: string;
-	/** The page that lists it, if that is not the home page */
-	parent?: { title: string; url: string };
+	/** For somebody: their name in their own language */
+	person?: string;
+	/** The pages that lead to it from the home page; those of a definition start with the encyclopedia */
+	parents: { title: string; url: string }[];
 	/** For the encyclopedia: the words it defines */
-	words?: { title: string; description?: string; url: string }[];
+	words?: Listed[];
+	/** For the page that lists them: the people, in order */
+	people?: Listed[];
+}
+
+interface Listed {
+	title: string;
+	description?: string;
+	url: string;
 }
 
 export interface Site {
@@ -33,7 +43,9 @@ const AUTHOR = { '@type': 'Person', name: 'Rémi Tran', url: 'https://remitran.a
 
 export function linkedData(page: Page, site: Site): object {
 	const website = { '@type': 'WebSite', '@id': `${site.url}#website`, name: site.name, url: site.url };
-	const { url, description, language } = page;
+	const { url, description, language, parents } = page;
+	const about = { name: page.title, description, sameAs: page.wikipedia };
+	const named = (names: string[]) => (names.length ? names : undefined);
 	const common = { '@id': `${url}#page`, url, name: page.title, description, inLanguage: language, isPartOf: { '@id': website['@id'] } };
 
 	const graph: object[] = [];
@@ -53,14 +65,11 @@ export function linkedData(page: Page, site: Site): object {
 				publisher: AUTHOR,
 				articleSection: page.domains,
 				isAccessibleForFree: true,
-				about: page.parent && {
-					'@type': 'DefinedTerm',
-					name: page.title,
-					alternateName: page.aliases.length ? page.aliases : undefined,
-					description,
-					sameAs: page.wikipedia,
-					inDefinedTermSet: page.parent.url,
-				},
+				about: page.person
+					? { '@type': 'Person', ...about, alternateName: [...page.aliases, page.person] }
+					: parents.length
+						? { '@type': 'DefinedTerm', ...about, alternateName: named(page.aliases), inDefinedTermSet: parents[0].url }
+						: undefined,
 			});
 		} else if (page.words) {
 			graph.push({
@@ -68,9 +77,22 @@ export function linkedData(page: Page, site: Site): object {
 				'@type': 'DefinedTermSet',
 				hasDefinedTerm: page.words.map(({ title, description, url }) => ({ '@type': 'DefinedTerm', name: title, description, url })),
 			});
+		} else if (page.people) {
+			graph.push({
+				...common,
+				'@type': 'CollectionPage',
+				mainEntity: {
+					'@type': 'ItemList',
+					itemListElement: page.people.map(({ title, description, url }, i) => ({
+						'@type': 'ListItem',
+						position: i + 1,
+						item: { '@type': 'Person', name: title, description, url },
+					})),
+				},
+			});
 		} else graph.push({ ...common, '@type': 'WebPage' });
 
-		const trail = [{ title: site.name, url: site.url }, ...(page.parent ? [page.parent] : []), page];
+		const trail = [{ title: site.name, url: site.url }, ...parents, page];
 		graph.push({
 			'@type': 'BreadcrumbList',
 			itemListElement: trail.map(({ title, url }, i) => ({ '@type': 'ListItem', position: i + 1, name: title, item: url })),

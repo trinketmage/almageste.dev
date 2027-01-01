@@ -23,6 +23,8 @@ export const collections = {
 				aliases: z.array(z.string()).default([]),
 				/** For a definition: the address of the same subject on Wikipedia */
 				wikipedia: z.url().optional(),
+				/** For somebody: when they lived, in words, such as `about 100` or `384 BC`, and their name in their own language */
+				person: z.object({ name: z.string(), language: z.string(), born: z.coerce.string(), died: z.coerce.string() }).optional(),
 				/** Articles to read first, by file name: `quaternions` or `encyclopedia/quaternion` */
 				prerequisites: z.array(z.string()).default([]),
 				related: z.array(z.string()).default([]),

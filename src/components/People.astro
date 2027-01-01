@@ -1,0 +1,90 @@
+---
+/** Everybody in the encyclopedia, the earliest first, each with the picture of their scene. */
+import { Image } from 'astro:assets';
+import { getPeople } from '../lib/articles';
+import { lifespan } from '../lib/people';
+import { picture } from '../lib/pictures';
+
+const people = await getPeople(Astro.locals.starlightRoute.locale);
+---
+
+<ol class="not-content">
+	{people.map(({ id, title, description, href, person }, i) => {
+		const image = picture(id);
+		return (
+			<li>
+				{image && <Image src={image} alt="" width={420} height={420} loading={i < 2 ? 'eager' : 'lazy'} />}
+				<div>
+					<p class="dates">{lifespan(person)}</p>
+					<h2><a {href}>{title}</a></h2>
+					<p lang={person.language} class="name">{person.name}</p>
+					<p>{description}</p>
+				</div>
+			</li>
+		);
+	})}
+</ol>
+
+<style>
+	ol {
+		display: grid;
+		gap: 3rem;
+		margin: 2rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+	li {
+		position: relative;
+		display: grid;
+		gap: 1.25rem 2.5rem;
+		align-items: center;
+	}
+	li :global(img) {
+		width: 100%;
+		height: auto;
+		aspect-ratio: 1;
+		object-fit: cover;
+		border-radius: 2px;
+	}
+	h2 {
+		font-size: clamp(2.5rem, 2rem + 2vw, 3.5rem);
+		font-weight: 400;
+		line-height: 1.05;
+		letter-spacing: -0.02em;
+	}
+	a {
+		color: var(--sl-color-white);
+		text-decoration: none;
+	}
+	/* The picture opens the page too */
+	a::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+	}
+	li:hover a {
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.12em;
+	}
+	a:focus-visible {
+		outline: none;
+	}
+	li:has(a:focus-visible) {
+		outline: 2px solid var(--sl-color-accent);
+		outline-offset: 0.75rem;
+	}
+	.dates,
+	.name {
+		color: var(--sl-color-gray-3);
+	}
+	.name {
+		margin-bottom: 0.75rem;
+		font-size: 1.25rem;
+	}
+	@media (min-width: 40rem) {
+		li {
+			grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+		}
+	}
+</style>

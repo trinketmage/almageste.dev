@@ -1,6 +1,9 @@
 ---
 /** Looks up a word: its definition first, then the articles that write about it. */
+import { Image } from 'astro:assets';
 import { getArticles, getDefinitions } from '../lib/articles';
+import { lifespan } from '../lib/people';
+import { picture } from '../lib/pictures';
 import RandomWord from './RandomWord.astro';
 
 const { t, starlightRoute } = Astro.locals;
@@ -23,20 +26,26 @@ const wikipediaSearch = `https://${starlightRoute.lang.split('-')[0]}.wikipedia.
 	<div class="line">
 		<p class="status" role="status"></p>
 		<RandomWord />
+		<a href={`/${starlightRoute.locale ? `${starlightRoute.locale}/` : ''}people/`}>{t('people.see')}</a>
 	</div>
 	<p class="elsewhere" hidden><a href={wikipediaSearch}></a></p>
 	<ul data-definitions>
-		{definitions.map(({ title, aliases, description, wikipedia, href }) => (
-			<li data-names={JSON.stringify([title, ...aliases])}>
-				<a {href}>{title}</a>
-				<p>{description}</p>
-				{wikipedia && (
-					<p class="wikipedia">
-						<a href={wikipedia} aria-label={`${t('encyclopedia.wikipedia')}: ${title}`}>{t('encyclopedia.wikipedia')}</a>
-					</p>
-				)}
-			</li>
-		))}
+		{definitions.map(({ id, title, aliases, description, wikipedia, person, href }) => {
+			const image = person && picture(id);
+			return (
+				<li class:list={{ person }} data-names={JSON.stringify([title, ...aliases, ...(person ? [person.name] : [])])}>
+					{image && <Image src={image} alt="" width={288} height={288} />}
+					<a {href}>{title}</a>
+					{person && <p class="life"><span lang={person.language}>{person.name}</span> <span>{lifespan(person)}</span></p>}
+					<p data-description>{description}</p>
+					{wikipedia && (
+						<p class="wikipedia">
+							<a href={wikipedia} aria-label={`${t('encyclopedia.wikipedia')}: ${title}`}>{t('encyclopedia.wikipedia')}</a>
+						</p>
+					)}
+				</li>
+			);
+		})}
 	</ul>
 	<section hidden>
 		<h2>{t('encyclopedia.articles')}</h2>
@@ -72,7 +81,7 @@ const wikipediaSearch = `https://${starlightRoute.lang.split('-')[0]}.wikipedia.
 			const item = element as HTMLElement;
 			const link = item.querySelector('a')!;
 			const names: string[] = JSON.parse(item.dataset.names!);
-			return { item, link, names, text: `${names.join(' ')} ${item.querySelector('p')!.textContent}` };
+			return { item, link, names, text: `${names.join(' ')} ${item.querySelector('[data-description]')!.textContent}` };
 		});
 	type Entry = ReturnType<typeof read>[number];
 
@@ -225,9 +234,17 @@ const wikipediaSearch = `https://${starlightRoute.lang.split('-')[0]}.wikipedia.
 		outline-offset: 1px;
 	}
 	.line {
+		display: flex;
+		flex-wrap: wrap;
+		row-gap: 0.25rem;
 		min-height: 1.5em;
 		margin-block: 0.75rem;
 		font-size: 1.125rem;
+	}
+	@media (min-width: 40rem) {
+		.line > a {
+			margin-inline-start: auto;
+		}
 	}
 	.status {
 		color: var(--sl-color-gray-3);
@@ -264,6 +281,57 @@ const wikipediaSearch = `https://${starlightRoute.lang.split('-')[0]}.wikipedia.
 	}
 	section li a {
 		font-size: 1.4rem;
+	}
+	/* Somebody, not a word: their name as on their own page, beside a picture of their scene */
+	.person {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		grid-template-rows: auto 1fr;
+		column-gap: 1.25rem;
+	}
+	.person :global(img) {
+		grid-row: 1 / span 2;
+		width: 6.5rem;
+		height: auto;
+		border-radius: 2px;
+	}
+	.person > a {
+		align-self: end;
+		font-size: 2.75rem;
+		line-height: 1;
+		letter-spacing: -0.02em;
+		color: var(--sl-color-white);
+		text-decoration: none;
+	}
+	.person > a:hover {
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.12em;
+	}
+	.life {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 1rem;
+		color: var(--sl-color-gray-3);
+	}
+	.life [lang] {
+		font-size: 1.125em;
+		color: var(--sl-color-text-accent);
+	}
+	.person > :is([data-description], .wikipedia) {
+		grid-column: 1 / -1;
+	}
+	@media (min-width: 40rem) {
+		.person {
+			grid-template-rows: repeat(3, auto) 1fr;
+		}
+		.person :global(img) {
+			grid-row: 1 / span 4;
+			width: 9rem;
+		}
+		.person > :is([data-description], .wikipedia) {
+			grid-column: 2;
+		}
 	}
 	/* Quieter than the word it belongs to */
 	li .wikipedia a {
