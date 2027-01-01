@@ -1,0 +1,60 @@
+---
+title: Equant
+searchTitle: "What is the equant? Ptolemy's point of steady motion"
+description: In Ptolemy's astronomy, the point from which a planet's circle seems to turn at a steady speed. It faces the Earth, on the other side of the centre.
+aliases: [punctum aequans]
+wikipedia: https://en.wikipedia.org/wiki/Equant
+domains: [space]
+related: [encyclopedia/almagest, encyclopedia/epicycle]
+---
+
+import { Code } from '@astrojs/starlight/components';
+import Equant from '../../../components/Equant.astro';
+import { errors, MARS, offCentre, onEquant } from '../../../lib/equant';
+import { region } from '../../../lib/region';
+import source from '../../../lib/equant.ts?raw';
+
+export const models = [
+	['A circle around the Sun, at a steady speed', (angle) => offCentre(angle, 0)],
+	['The same circle, moved away from the Sun', (angle) => offCentre(angle, 2 * MARS)],
+	['A circle with an equant', (angle) => onEquant(angle, MARS)],
+].map(([name, model]) => ({ name, ...errors(model) }));
+
+Ptolemy carries each planet along a large circle, the deferent, and the Earth stands a little away from the centre of it. The equant is the point as far from the centre, on the opposite side. Seen from there, the motion covers the same angle every day. Seen from anywhere else, it speeds up and slows down.
+
+<Equant>Twelve equal steps of time. The angles at the equant are all the same, but the steps along the circle are not. The red ones are the longest, near the Earth, and the shortest. For a real planet the three points are much closer together.</Equant>
+
+## What it was for
+
+The planets do not move evenly among the stars. Each is faster on one side of the sky than on the other, even when its backward motion is set aside. Earlier astronomers had moved the Earth away from the centre of the circle, so that the near side looked faster. With this they could predict where a planet would go backwards, or for how long, but not both.[^wiki]
+
+Ptolemy kept the Earth away from the centre, but only half as far, and gave the other half to the equant.
+
+## How close it came
+
+A planet really moves on an ellipse, which has two foci, one on each side of the centre. The Sun is at one of them. Seen from the other, where there is nothing, the planet turns at an almost steady speed. Ptolemy had found that second point, with the Earth in the place of the Sun.
+
+Here is how far three models of Mars are from its real motion around the Sun, at worst:
+
+<table>
+	<thead>
+		<tr><th>Model</th><th>Direction</th><th>Distance</th></tr>
+	</thead>
+	<tbody>
+		{models.map(({ name, degrees, distance }) => <tr><td>{name}</td><td>{degrees.toFixed(degrees > 1 ? 1 : 2)}°</td><td>{(distance * 100).toFixed(1)}%</td></tr>)}
+	</tbody>
+</table>
+
+Moving the circle corrects the direction but not the distance. The equant corrects both. The figures use the eccentricity of the orbit of Mars measured today, {MARS}.[^nasa]
+
+<Code code={region(source, 'equant')} lang="ts" title="Motion with an equant" />
+
+## Why it was disliked
+
+Since Aristotle, everything in the sky was supposed to turn in circles at a steady speed. With an equant the motion is steady around a point that is not the centre of its circle, and no turning sphere can do that.
+
+Nasir al-Din al-Tusi and the astronomers of Maragha, in Iran, replaced it in the thirteenth century with additional circles, each turning steadily around its own centre. Ibn al-Shatir did the same in the fourteenth. Copernicus used the same devices, and most historians think the equant was his reason for turning away from Ptolemy.[^copernicus] In the end it was the steady circles that had to go: Kepler's planets speed up as they come closer to the Sun.
+
+[^wiki]: [Equant](https://en.wikipedia.org/wiki/Equant), Wikipedia.
+[^nasa]: [Mars fact sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html), NASA.
+[^copernicus]: Sheila Rabin, [Nicolaus Copernicus](https://plato.stanford.edu/entries/copernicus/), Stanford Encyclopedia of Philosophy.

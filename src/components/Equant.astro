@@ -1,0 +1,82 @@
+---
+/** Equal steps of time on a circle with an equant, drawn at build time: no script, no canvas. */
+import { onEquant } from '../lib/equant';
+
+const SIZE = 220;
+const RADIUS = 92;
+const OFFSET = 0.24; // far more than for any planet, to keep the three points apart
+const STEPS = 12;
+
+// The far side is at the top. In the drawing the centre is at 0, and the Earth below it.
+const at = (step: number) => {
+	const { bearing, distance } = onEquant((step * 2 * Math.PI) / STEPS, OFFSET);
+	return [distance * Math.sin(bearing), OFFSET - distance * Math.cos(bearing)].map((c) => Number((c * RADIUS).toFixed(2)));
+};
+const gap = OFFSET * RADIUS;
+const moments = Array.from({ length: STEPS }, (_, i) => at(i + 0.5));
+const arc = (from: number, to: number) => `M${at(from).join(' ')}A${RADIUS} ${RADIUS} 0 0 1 ${at(to).join(' ')}`;
+---
+
+<figure class="not-content">
+	<svg viewBox={`${-SIZE / 2} ${-SIZE / 2} ${SIZE} ${SIZE}`} role="img" aria-label="A circle with three points on a vertical line: the equant above the centre, and the Earth as far below it. Twelve rays leave the equant at equal angles. They cut the circle into twelve steps, short at the top and long at the bottom, near the Earth.">
+		<path class="ray" d={moments.map(([x, y]) => `M0 ${-gap}L${x} ${y}`).join('')} />
+		<circle class="circle" r={RADIUS} />
+		<path class="step" d={arc(-0.5, 0.5) + arc(STEPS / 2 - 0.5, STEPS / 2 + 0.5)} />
+		{moments.map(([cx, cy]) => <circle class="moment" {cx} {cy} r="2" />)}
+		<circle class="equant" cy={-gap} r="2.4" />
+		<circle class="centre" r="1.2" />
+		<circle class="earth" cy={gap} r="3.2" />
+		<text x="6" y={-gap + 2}>equant</text>
+		<text x="6" y="2">centre</text>
+		<text x="6" y={gap + 2}>Earth</text>
+	</svg>
+	<figcaption><slot /></figcaption>
+</figure>
+
+<style>
+	figure {
+		margin: 2rem 0;
+	}
+	svg {
+		display: block;
+		width: min(100%, 32rem);
+		height: auto;
+		margin-inline: auto;
+		fill: none;
+	}
+	.ray {
+		stroke: var(--alm-grid);
+		stroke-width: 0.8;
+	}
+	.circle {
+		stroke: var(--sl-color-gray-2);
+		stroke-width: 0.6;
+	}
+	.step {
+		stroke: var(--sl-color-accent);
+		stroke-width: 2;
+	}
+	.moment,
+	.centre,
+	.earth {
+		fill: var(--alm-star);
+	}
+	.equant {
+		fill: var(--sl-color-accent);
+	}
+	text {
+		font-family: var(--sl-font);
+		font-style: italic;
+		font-size: 8px;
+		fill: var(--sl-color-white);
+		paint-order: stroke;
+		stroke: var(--sl-color-bg);
+		stroke-width: 2.5px;
+	}
+	figcaption {
+		margin-top: 1rem;
+		text-align: center;
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-3);
+	}
+</style>
