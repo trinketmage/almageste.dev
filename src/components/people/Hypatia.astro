@@ -1,0 +1,85 @@
+---
+/** The subject of her lost commentary: the curves that a plane cuts out of a cone. */
+import { LEAN } from '../../lib/conics';
+import Stage from './Stage.astro';
+
+const presets = [['Circle', 0], ['Ellipse', 38], ['Parabola', 90 - LEAN], ['Hyperbola', 86]];
+---
+
+<hypatia-scene>
+	<Stage label="A double cone made of points of light, standing on its tip, cut by a plane. The cut shines as a curve: a circle when the plane is level, and then, as it tilts, an ellipse, a parabola and a hyperbola in two parts.">
+		<p class="curve"><span data-out="name">Circle</span> <span class="number">eccentricity <output data-out="eccentricity">0.00</output></span></p>
+		<label class="tilt">
+			<span>Tilt</span>
+			<input type="range" name="tilt" min="0" max="90" step="0.5" value="38" autocomplete="off" aria-label="Tilt of the plane" disabled />
+		</label>
+		<div class="presets">{presets.map(([name, tilt]) => <button type="button" data-tilt={tilt} aria-pressed="false" disabled>{name}</button>)}</div>
+		<button type="button" class="face" data-face aria-pressed="false" disabled>Face the cut</button>
+		<button type="button" data-play disabled>Play</button>
+	</Stage>
+</hypatia-scene>
+
+<script>
+	import { defineScene } from '../../lib/scene-element';
+	defineScene('hypatia-scene', () => import('../../demos/people/hypatia'));
+</script>
+
+<style is:global>
+	/* The purple of Byzantium, rose, and the green of the sea */
+	:root:root {
+		--sl-color-accent-low: #351a2b;
+		--sl-color-accent: #d77fb0;
+		--sl-color-accent-high: #f1a9cf;
+	}
+	:root:root[data-theme='light'] {
+		--sl-color-accent-low: #f6dcea;
+		--sl-color-accent: #94346a;
+		--sl-color-accent-high: #6b2049;
+	}
+	hypatia-scene {
+		display: contents;
+		--night: #10061a;
+		--light: #f1a9cf;
+	}
+</style>
+<style>
+	.curve {
+		display: flex;
+		flex-basis: 100%;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.25rem 1.25rem;
+		font-size: 2.25rem;
+		font-style: italic;
+		line-height: 1.1;
+		color: #f6f1e6;
+	}
+	.number {
+		font-size: 1.25rem;
+		font-style: normal;
+		font-variant-numeric: tabular-nums;
+		color: #c9c6c4;
+	}
+	.tilt {
+		display: flex;
+		flex: 1 1 100%;
+		align-items: center;
+		gap: 0.75rem;
+		font-size: 1.125rem;
+	}
+	.presets {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+	@media (max-width: 30rem) {
+		.presets {
+			flex: 1 1 100%;
+			gap: 0.4rem;
+		}
+		.presets button {
+			flex: 1 1 auto;
+			padding-inline: 0.35rem;
+		}
+	}
+</style>
