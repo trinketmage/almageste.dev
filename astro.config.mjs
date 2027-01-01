@@ -1,9 +1,11 @@
 // @ts-check
 import { unified } from '@astrojs/markdown-remark';
+import sitemap from '@astrojs/sitemap';
 import starlight from '@astrojs/starlight';
 import { defineConfig } from 'astro/config';
 import rehypeKatex from 'rehype-katex';
 import remarkMath from 'remark-math';
+import { pageHistory } from './src/lib/history.ts';
 import { rehypeLinkWords } from './src/lib/link-words.ts';
 import { locales } from './src/locales.mjs';
 
@@ -50,12 +52,22 @@ export default defineConfig({
 				styleOverrides: { borderRadius: '2px', codeFontSize: '0.875rem' },
 			},
 			head: [
+				// Google reads the icon of a site as PNG, not as SVG
+				{ tag: 'link', attrs: { rel: 'icon', href: '/favicon-96.png', type: 'image/png', sizes: '96x96' } },
+				{ tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' } },
 				{
 					// Dark unless the reader chose otherwise; runs before Starlight reads the choice
 					tag: 'script',
 					content: "try{localStorage.getItem('starlight-theme')===null&&localStorage.setItem('starlight-theme','dark')}catch{}",
 				},
 			],
+		}),
+		sitemap({
+			// Search engines use these dates to decide what to read again
+			serialize: (page) => {
+				const id = new URL(page.url).pathname.slice(1, -1) || 'index';
+				return { ...page, lastmod: pageHistory(id)?.modified };
+			},
 		}),
 	],
 });
