@@ -1,0 +1,72 @@
+---
+title: Almagest
+searchTitle: "What is the Almagest? Ptolemy's treatise on astronomy"
+description: Ptolemy's treatise on astronomy, from the second century, which works out the motions of the Sun, the Moon and the planets with geometry and lists 1,022 stars.
+aliases: [Mathematical Treatise, Mathematike Syntaxis]
+wikipedia: https://en.wikipedia.org/wiki/Almagest
+domains: [space]
+related: [encyclopedia/epicycle, encyclopedia/orrery]
+---
+
+import { period } from '../../../lib/planets';
+
+export const fixed = (value) => value.toFixed(1);
+export const circles = [['Mars', 39.5], ['Jupiter', 11.5], ['Saturn', 6.5]].map(([planet, ptolemy]) => ({ planet, ptolemy, earth: 60 / (period(planet) / period('Earth')) ** (2 / 3) }));
+
+Ptolemy worked in Alexandria, in Egypt, where he observed the sky between the years 127 and 141.[^ptolemy] The *Almagest* sets out to say where the Sun, the Moon and each planet will be on any given day. It has thirteen books: two on the mathematics it needs, one on the Sun, two on the Moon, one on eclipses, two on the stars and five on the planets.
+
+## Circles on circles
+
+In the *Almagest* the Earth stands still and everything else turns around it. But a planet does not cross the sky steadily. Now and then it slows down, goes backwards for a while, and sets off again.
+
+To reproduce this, Ptolemy puts the planet on a small circle, the epicycle, whose centre travels along a large one, the deferent. He sets the radius of the large circle to 60 and looks for the radius of the small one.
+
+Two adjustments improve the speeds. The Earth stands a little away from the centre of the large circle. And the motion along it is steady as seen not from its centre but from a third point, the **equant**, as far from the centre as the Earth is, on the opposite side.[^ptolemy]
+
+## Why it worked
+
+Seen from the Earth, the motion of Mars is a mixture of two: Mars goes around the Sun, and so do we. For the planets further out than the Earth, the large circle stands for the orbit of the planet, and the small one for the orbit of the Earth. Ptolemy did not know this, but his measurements did:
+
+<table>
+	<thead>
+		<tr><th>Planet</th><th>Ptolemy's small circle</th><th>The Earth's orbit, if the planet's is 60</th></tr>
+	</thead>
+	<tbody>
+		{circles.map(({ planet, ptolemy, earth }) => <tr><td>{planet}</td><td>{fixed(ptolemy)}</td><td>{fixed(earth)}</td></tr>)}
+	</tbody>
+</table>
+
+The first column of figures is his,[^duke] and the second is worked out from the length of each planet's year.
+
+## Trigonometry before sines
+
+Ptolemy had no sines. He used chords, the straight lines between two points of a circle, and his first book has a table of them for every half degree.[^ptolemy] In a circle 120 units wide, the chord of an angle $\theta$ is
+
+$$
+\operatorname{crd}\theta = 120\,\sin\frac{\theta}{2}
+$$
+
+He wrote fractions in sixtieths, as we still do with minutes and seconds. For 112° his table gives 99 29′ 5″,[^chords] which is 99 + 29/60 + 5/3600 = 99.4847. The exact value is 99.4845.
+
+## The stars
+
+Books 7 and 8 list 1,022 stars in 48 constellations,[^bell] each with its position and its brightness. The positions are measured along the yearly path of the Sun and away from it, where astronomers today use right ascension and declination. A study in 2012 could match every star but one with a modern catalogue.[^verbunt] How much of the list Ptolemy measured himself, and how much he took from Hipparchus, who lived nearly three centuries before him, is still debated.
+
+## Where the name comes from
+
+Ptolemy called it *Mathematike Syntaxis*, the mathematical treatise. Later readers called it the greatest, *megistē* in Greek, which became *al-majisṭī* in Arabic. Gerard of Cremona went to Toledo to read it, and the Latin translation he made there from the Arabic is dated 1175.[^gerard] A copy written in Greek in the ninth century is kept at the Bibliothèque nationale de France, in Paris.[^bnf]
+
+*Almageste* is the French name, and [this site](/about/) is named after it. Rémi Tran, who makes the site, saw a manuscript of Ptolemy's work at [*Le Monde en sphères*](https://www.bnf.fr/fr/agenda/le-monde-en-spheres), an exhibition held at the same library in 2019. The online version of the exhibition shows Gerard's translation, in a copy made in Paris in 1213.[^spheres]
+
+## What replaced it
+
+Copernicus put the Sun at the centre in 1543, and the *Almagest* stayed in use for about another century.[^ptolemy] Copernicus had kept the circles. It was Kepler who replaced them with ellipses, from 1609, and no planet has needed an epicycle since.
+
+[^ptolemy]: J. J. O'Connor and E. F. Robertson, [Claudius Ptolemy](https://mathshistory.st-andrews.ac.uk/Biographies/Ptolemy/), MacTutor History of Mathematics Archive, University of St Andrews.
+[^duke]: Dennis Duke, [Ancient Astronomy, lectures 5 and 6](https://people.sc.fsu.edu/~dduke/lectures/lecture5.pdf), Florida State University. Ptolemy writes them in sixtieths: 39;30, 11;30 and 6;30.
+[^chords]: [Ptolemy's table of chords](https://en.wikipedia.org/wiki/Ptolemy%27s_table_of_chords), Wikipedia.
+[^bell]: [Ptolemy, Almagest](https://apps.lib.umn.edu/bell/map/PTO/WRITE/alma.html), James Ford Bell Library, University of Minnesota.
+[^verbunt]: Frank Verbunt and Robert H. van Gent, [The star catalogues of Ptolemaios and Ulugh Beg](https://arxiv.org/abs/1206.0628), Astronomy & Astrophysics 544, 2012.
+[^gerard]: J. J. O'Connor and E. F. Robertson, [Gherard of Cremona](https://mathshistory.st-andrews.ac.uk/Biographies/Gherard/), MacTutor History of Mathematics Archive, University of St Andrews.
+[^bnf]: Bibliothèque nationale de France, département des Manuscrits, [Grec 2389](https://essentiels.bnf.fr/fr/image/7f14dd9c-40d8-4277-8579-80ee346d45b6-almageste-ptolemee). The picture shown with links to this page is a detail of folio 54r. Source: BnF.
+[^spheres]: Bibliothèque nationale de France, [Latin 16200](https://expositions.bnf.fr/monde-en-spheres/grand/mes_015.php), in the online version of *Le Monde en sphères*.

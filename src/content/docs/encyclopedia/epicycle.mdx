@@ -1,0 +1,53 @@
+---
+title: Epicycle
+searchTitle: "What is an epicycle? Ptolemy's circles on circles"
+description: A small circle whose centre travels along a larger one, used by ancient astronomers to explain why a planet sometimes goes backwards across the sky.
+aliases: [deferent]
+wikipedia: https://en.wikipedia.org/wiki/Deferent_and_epicycle
+domains: [core, space]
+related: [encyclopedia/almagest, encyclopedia/kinematics]
+---
+
+import { Code } from '@astrojs/starlight/components';
+import Epicycle from '../../../components/Epicycle.astro';
+import { backwards, between, MARS } from '../../../lib/epicycle';
+import { region } from '../../../lib/region';
+import source from '../../../lib/epicycle.ts?raw';
+
+The word is Greek for a circle upon a circle. The larger circle is called the **deferent**.
+
+<Epicycle>Fifteen years of Mars on the two circles of Ptolemy. It goes backwards along the red parts of its path.</Epicycle>
+
+## Why a planet goes backwards
+
+Mars usually moves eastwards among the stars. About every {Math.round(between(MARS))} days it stops, goes back to the west for some ten weeks, stops again and sets off as before.
+
+Two circles turning at a steady speed are enough to produce this. On the far side of the small circle the two motions add up. On the near side they oppose each other. If the large circle has a radius $R$ and turns once in a time $T$, and the small one has a radius $r$ and turns once in a time $t$, the planet goes backwards when it is nearest the Earth if
+
+$$
+\frac{r}{t} > \frac{R}{T}
+$$
+
+Ptolemy gives Mars a large circle of 60 and a small one of 39.5.[^duke] The large one turns in {(MARS[0].period / MARS[1].period).toFixed(2)} years and the small one in a year, so the comparison is 39.5 against {(60 * MARS[1].period / MARS[0].period).toFixed(1)}. So on his circles Mars does go backwards, for {Math.round(backwards(MARS))} days each time. In the sky it takes 72 days on average.[^retrograde]
+
+In reality Mars never turns back. The Earth goes around the Sun faster and overtakes it on the inside, and the small circle is the orbit of the Earth, as the [Almagest](/encyclopedia/almagest/#why-it-worked) page shows with figures.
+
+## Circles in code
+
+Adding up the circles gives the position. The list can hold as many as you like:
+
+<Code code={region(source, 'place')} lang="ts" title="A point carried by circles" />
+
+With enough of them, a point can follow any closed curve as closely as you like. This is the idea behind Fourier series. Two circles already draw an ellipse, if they turn at the same speed in opposite directions. So circles that match what we see do not prove that the planets move on circles.
+
+## Who used them
+
+Around 200 BC, more than three centuries before Ptolemy, Apollonius of Perga was already studying the points where a planet seems to stop.[^apollonius] Ptolemy added the **equant**, a point away from the centre, from which the motion looks steady.
+
+It is often said that astronomers went on adding epicycles to epicycles until the whole system collapsed. Historians have found no trace of this in the books of the time.[^number] Copernicus had epicycles too. He used small ones to do without the equant, which made his system more complex than Ptolemy's.[^copernicus]
+
+[^duke]: Dennis Duke, [Ancient Astronomy, lectures 5 and 6](https://people.sc.fsu.edu/~dduke/lectures/lecture5.pdf), Florida State University.
+[^retrograde]: [Apparent retrograde motion](https://en.wikipedia.org/wiki/Apparent_retrograde_motion), Wikipedia.
+[^apollonius]: J. J. O'Connor and E. F. Robertson, [Apollonius of Perga](https://mathshistory.st-andrews.ac.uk/Biographies/Apollonius/), MacTutor History of Mathematics Archive, University of St Andrews.
+[^number]: [Deferent and epicycle](https://en.wikipedia.org/wiki/Deferent_and_epicycle#The_number_of_epicycles), Wikipedia, after Owen Gingerich, *The Book Nobody Read*, 2004.
+[^copernicus]: Sheila Rabin, [Nicolaus Copernicus](https://plato.stanford.edu/entries/copernicus/), Stanford Encyclopedia of Philosophy.
