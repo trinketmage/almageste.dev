@@ -1,6 +1,7 @@
 ---
 /** Looks up a word: its definition first, then the articles that write about it. */
 import { getArticles, getDefinitions } from '../lib/articles';
+import RandomWord from './RandomWord.astro';
 
 const { t, starlightRoute } = Astro.locals;
 const definitions = await getDefinitions(starlightRoute.locale);
@@ -19,7 +20,10 @@ const wikipediaSearch = `https://${starlightRoute.lang.split('-')[0]}.wikipedia.
 		<label for="word">{t('encyclopedia.search')}</label>
 		<input id="word" name="q" type="search" autocomplete="off" placeholder={t('encyclopedia.example')} />
 	</form>
-	<p class="status" role="status"></p>
+	<div class="line">
+		<p class="status" role="status"></p>
+		<RandomWord />
+	</div>
 	<p class="elsewhere" hidden><a href={wikipediaSearch}></a></p>
 	<ul data-definitions>
 		{definitions.map(({ title, aliases, description, wikipedia, href }) => (
@@ -50,6 +54,7 @@ const wikipediaSearch = `https://${starlightRoute.lang.split('-')[0]}.wikipedia.
 </word-search>
 
 <script>
+	import { propose } from '../lib/random-word';
 	import { isName, matches, terms } from '../lib/search';
 
 	/** The part of Pagefind's API used here: https://pagefind.app/docs/api/ */
@@ -74,6 +79,7 @@ const wikipediaSearch = `https://${starlightRoute.lang.split('-')[0]}.wikipedia.
 	class WordSearch extends HTMLElement {
 		#input = this.querySelector('input')!;
 		#status = this.querySelector<HTMLElement>('.status')!;
+		#random = this.querySelector<HTMLElement>('.random-word')!;
 		#section = this.querySelector('section')!;
 		#elsewhere = this.querySelector<HTMLElement>('.elsewhere')!;
 		#definitionList = this.querySelector('[data-definitions]')!;
@@ -94,6 +100,7 @@ const wikipediaSearch = `https://${starlightRoute.lang.split('-')[0]}.wikipedia.
 			// The query is kept in the address, so a search can be shared and survives a visit to an article
 			this.#input.value = new URLSearchParams(location.search).get('q') ?? '';
 			if (this.#input.value) this.#search();
+			else propose(this.#random);
 		}
 
 		#terms() {
@@ -127,6 +134,9 @@ const wikipediaSearch = `https://${starlightRoute.lang.split('-')[0]}.wikipedia.
 			if (query) url.searchParams.set('q', query);
 			else url.searchParams.delete('q');
 			history.replaceState(history.state, '', url);
+
+			if (query) this.#random.hidden = true;
+			else if (this.#random.hidden) propose(this.#random);
 
 			/** Passages by address, best match first */
 			const passages = new Map<string, string>();
@@ -214,10 +224,12 @@ const wikipediaSearch = `https://${starlightRoute.lang.split('-')[0]}.wikipedia.
 		outline: 2px solid var(--sl-color-accent);
 		outline-offset: 1px;
 	}
-	.status {
+	.line {
 		min-height: 1.5em;
 		margin-block: 0.75rem;
 		font-size: 1.125rem;
+	}
+	.status {
 		color: var(--sl-color-gray-3);
 	}
 	.elsewhere {

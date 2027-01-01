@@ -1,0 +1,29 @@
+---
+/** Starlight's search, which proposes a word at random until something is typed. */
+import Default from '@astrojs/starlight/components/Search.astro';
+import RandomWord from './RandomWord.astro';
+---
+
+<Default {...Astro.props} />
+<div hidden data-search-proposal><RandomWord /></div>
+
+<script>
+	import { propose } from '../lib/random-word';
+
+	const dialog = document.querySelector('site-search dialog')!;
+	const proposal = document.querySelector<HTMLElement>('[data-search-proposal] .random-word')!;
+	(dialog.querySelector('.search-container') ?? dialog.querySelector('.dialog-frame')!).append(proposal);
+	document.querySelector('[data-search-proposal]')!.remove();
+	// A new word each time the search is opened
+	new MutationObserver(() => dialog.hasAttribute('open') && propose(proposal)).observe(dialog, { attributeFilter: ['open'] });
+</script>
+
+<style is:global>
+	site-search .random-word {
+		margin: 1.25rem 0.25rem 0;
+	}
+	/* Something is typed: the results take its place */
+	site-search .search-container:has(input:not(:placeholder-shown)) .random-word {
+		display: none;
+	}
+</style>

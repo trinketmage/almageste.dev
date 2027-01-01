@@ -45,6 +45,7 @@ export default defineConfig({
 				PageTitle: './src/components/PageTitle.astro',
 				Footer: './src/components/Footer.astro',
 				PageFrame: './src/components/PageFrame.astro',
+				Search: './src/components/Search.astro',
 			},
 			expressiveCode: {
 				themes: ['vitesse-dark', 'vitesse-light'],
