@@ -1,6 +1,7 @@
 import { getCollection } from 'astro:content';
 import type { Domain } from '../domains';
 import { locales } from '../locales.mjs';
+import { year, type Life } from './people.ts';
 
 export interface Article {
 	/** File name without its language: the same in every language */
@@ -11,6 +12,8 @@ export interface Article {
 	aliases: string[];
 	/** Address of the same subject on Wikipedia */
 	wikipedia?: string;
+	/** For somebody: when they lived */
+	person?: Life;
 	domains: Domain[];
 	href: string;
 }
@@ -34,6 +37,7 @@ async function getAll(locale?: string): Promise<Article[]> {
 				description: local.description,
 				aliases: local.aliases,
 				wikipedia: local.wikipedia,
+				person: local.person,
 				domains: data.domains,
 				href: `/${locale ? `${locale}/` : ''}${id}/`,
 			};
@@ -48,6 +52,13 @@ export async function getDefinitions(locale?: string): Promise<Article[]> {
 	const definitions = (await getAll(locale)).filter(({ id }) => isDefinition(id));
 	for (const { id, description } of definitions) if (!description) throw new Error(`${id} needs a description: it is the definition`);
 	return definitions;
+}
+
+/** The people of the encyclopedia, the earliest first */
+export async function getPeople(locale?: string): Promise<(Article & { person: Life })[]> {
+	return (await getDefinitions(locale))
+		.flatMap((article) => (article.person ? [{ ...article, person: article.person }] : []))
+		.sort((a, b) => year(a.person.born) - year(b.person.born));
 }
 
 /** The articles and definitions named in a page's frontmatter; a name that does not exist stops the build. */

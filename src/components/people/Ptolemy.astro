@@ -1,0 +1,108 @@
+---
+/** The sky as Ptolemy drew it, and what becomes of it when the Sun stands still instead of the Earth. */
+import Stage from './Stage.astro';
+
+const names = ['Sun', 'Mercury', 'Venus', 'Earth', 'Mars', 'Jupiter', 'Saturn'];
+const choices = ['all', ...names.filter((name) => !['Sun', 'Earth'].includes(name))];
+---
+
+<ptolemy-scene>
+	<Stage
+		{names}
+		label="The Earth among the stars, with the Sun, Mercury, Venus, Mars, Jupiter and Saturn around it. Each leaves a thread of light that winds in loops and sinks as it ages. Seen from the Sun instead, every thread becomes a plain coil."
+	>
+		<p class="still" data-still>The Earth stands still</p>
+		<label class="from">
+			<span>Earth</span>
+			<input type="range" name="from" min="0" max="1" step="0.005" value="0" aria-label="Who stands still: the Earth or the Sun" aria-valuetext="The Earth stands still" disabled />
+			<span>Sun</span>
+		</label>
+		<fieldset>
+			<legend>Planet</legend>
+			{choices.map((name) => (
+				<label><input type="radio" name="planet" value={name} checked={name === 'all'} autocomplete="off" /><span>{name === 'all' ? 'All' : name}</span></label>
+			))}
+		</fieldset>
+		<button type="button" data-play disabled>Play</button>
+	</Stage>
+</ptolemy-scene>
+
+<script>
+	import { defineScene } from '../../lib/scene-element';
+	defineScene('ptolemy-scene', () => import('../../demos/people/ptolemy'));
+</script>
+
+<style is:global>
+	/* Lapis and gold, as in the manuscripts */
+	:root:root {
+		--sl-color-accent-low: #33260f;
+		--sl-color-accent: #d9a441;
+		--sl-color-accent-high: #f0c778;
+	}
+	:root:root[data-theme='light'] {
+		--sl-color-accent-low: #f4e6c8;
+		--sl-color-accent: #86590a;
+		--sl-color-accent-high: #5c3c05;
+	}
+	ptolemy-scene {
+		display: contents;
+		--night: #060a1c;
+		--light: #f0c778;
+	}
+</style>
+<style>
+	.still {
+		flex-basis: 100%;
+		font-size: 1.75rem;
+		font-style: italic;
+		line-height: 1.1;
+		color: #f6f1e6;
+	}
+	.from {
+		display: flex;
+		flex: 1 1 100%;
+		align-items: center;
+		gap: 0.75rem;
+		max-width: 34rem;
+		font-size: 1.125rem;
+	}
+	fieldset {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.1rem 1.1rem;
+		min-width: 0;
+		margin: 0 0.75rem 0 0;
+		padding: 0;
+		border: 0;
+	}
+	legend {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+	fieldset label {
+		cursor: pointer;
+	}
+	fieldset input {
+		position: absolute;
+		opacity: 0;
+	}
+	fieldset span {
+		font-size: 1.125rem;
+		color: #c9c6c4;
+		text-underline-offset: 0.3em;
+	}
+	fieldset label:hover span {
+		color: #f6f1e6;
+	}
+	fieldset input:checked + span {
+		color: var(--light);
+		text-decoration: underline;
+	}
+	fieldset input:focus-visible + span {
+		outline: 2px solid var(--light);
+		outline-offset: 3px;
+	}
+</style>

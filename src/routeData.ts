@@ -1,6 +1,6 @@
 import { defineRouteMiddleware, type StarlightRouteData } from '@astrojs/starlight/route-data';
 import { DOMAINS } from './domains';
-import { getArticles, getDefinitions, isDefinition } from './lib/articles';
+import { getArticles, getDefinitions, getPeople, isDefinition, type Article } from './lib/articles';
 import { pageHistory } from './lib/history';
 import { inScript, linkedData } from './lib/seo';
 
@@ -48,9 +48,8 @@ export const onRequest = defineRouteMiddleware(async ({ locals, url, site }) => 
 	const { head, entry, siteTitle } = route;
 	const id = entry.id || 'index';
 	if (id === '404') return;
-	const { title, description = '', searchTitle = title, domains: own = [], aliases = [], wikipedia } = entry.data;
+	const { title, description = '', searchTitle = title, domains: own = [], aliases = [], wikipedia, person } = entry.data;
 	const address = (path: string) => new URL(path, site).href;
-	const definition = isDefinition(id);
 	const card = address(`/cards/${id}.jpg`);
 	const { published, modified } = pageHistory(id) ?? {};
 	if (own.length && modified) route.lastUpdated = new Date(modified);
@@ -64,7 +63,11 @@ export const onRequest = defineRouteMiddleware(async ({ locals, url, site }) => 
 	put(head, 'property', 'og:image:alt', `${title}. ${description}`);
 	put(head, 'name', 'robots', 'max-image-preview:large');
 
-	const words = id === 'encyclopedia' ? await getDefinitions(route.locale) : undefined;
+	// The way here from the home page, and what the page lists
+	const parents: { title: string; url: string }[] = [];
+	if (isDefinition(id) || id === 'people') parents.push({ title: t('encyclopedia.title'), url: address(encyclopedia) });
+	if (person) parents.push({ title: t('people.title'), url: address(`${home}people/`) });
+	const listed = (pages: Article[]) => pages.map(({ title, description, href }) => ({ title, description, url: address(href) }));
 	const data = linkedData(
 		{
 			id,
@@ -78,8 +81,10 @@ export const onRequest = defineRouteMiddleware(async ({ locals, url, site }) => 
 			domains: own.map((domain) => t(`domain.${domain}`)),
 			aliases,
 			wikipedia,
-			parent: definition ? { title: t('encyclopedia.title'), url: address(encyclopedia) } : undefined,
-			words: words?.map(({ title, description, href }) => ({ title, description, url: address(href) })),
+			person: person?.name,
+			parents,
+			words: id === 'encyclopedia' ? listed((await getDefinitions(route.locale)).filter(({ person }) => !person)) : undefined,
+			people: id === 'people' ? listed(await getPeople(route.locale)) : undefined,
 		},
 		{ name: siteTitle, url: address(home), description }
 	);

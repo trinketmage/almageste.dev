@@ -15,7 +15,9 @@ const page: Page = {
 	modified: '2027-01-01T10:00:00+01:00',
 	domains: ['Space'],
 	aliases: [],
+	parents: [],
 };
+const encyclopedia = { title: 'Encyclopedia', url: 'https://almageste.dev/encyclopedia/' };
 /** What a search engine reads: the graph after a trip through the page, by type */
 const read = (page: Page) => {
 	const { '@graph': graph } = JSON.parse(inScript(linkedData(page, site)));
@@ -38,17 +40,32 @@ test('an article has its dates, its picture and its breadcrumbs', () => {
 });
 
 test('a definition is about a term of the encyclopedia', () => {
-	const parent = { title: 'Encyclopedia', url: 'https://almageste.dev/encyclopedia/' };
-	const { Article, BreadcrumbList } = read({ ...page, aliases: ['versor'], wikipedia: 'https://en.wikipedia.org/wiki/Quaternion', parent });
+	const { Article, BreadcrumbList } = read({ ...page, aliases: ['versor'], wikipedia: 'https://en.wikipedia.org/wiki/Quaternion', parents: [encyclopedia] });
 	assert.deepEqual(Article.about, {
 		'@type': 'DefinedTerm',
 		name: 'Quaternions',
 		alternateName: ['versor'],
 		description: 'Four numbers.',
 		sameAs: 'https://en.wikipedia.org/wiki/Quaternion',
-		inDefinedTermSet: parent.url,
+		inDefinedTermSet: encyclopedia.url,
 	});
 	assert.deepEqual(trail(BreadcrumbList), ['1 Almageste', '2 Encyclopedia', '3 Quaternions']);
+});
+
+test('somebody is a person, not a term', () => {
+	const people = { title: 'People', url: 'https://almageste.dev/people/' };
+	const { Article, BreadcrumbList } = read({ ...page, title: 'Hypatia', aliases: ['Hypatia of Alexandria'], person: 'Ὑπατία', parents: [encyclopedia, people] });
+	assert.deepEqual(Article.about, { '@type': 'Person', name: 'Hypatia', description: 'Four numbers.', alternateName: ['Hypatia of Alexandria', 'Ὑπατία'] });
+	assert.deepEqual(trail(BreadcrumbList), ['1 Almageste', '2 Encyclopedia', '3 People', '4 Hypatia']);
+});
+
+test('the page of the people lists them in order', () => {
+	const people = ['Ptolemy', 'Hypatia'].map((title) => ({ title, url: `https://almageste.dev/encyclopedia/${title.toLowerCase()}/` }));
+	const { CollectionPage } = read({ ...page, id: 'people', domains: [], parents: [encyclopedia], people });
+	assert.deepEqual(
+		CollectionPage.mainEntity.itemListElement.map(({ position, item }: { position: number; item: { '@type': string; name: string } }) => [position, item['@type'], item.name]),
+		[[1, 'Person', 'Ptolemy'], [2, 'Person', 'Hypatia']]
+	);
 });
 
 test('text cannot end the script it is written in', () => {

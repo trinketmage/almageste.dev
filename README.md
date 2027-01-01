@@ -55,11 +55,25 @@ related: [quaternions]
 - Articles link to it by themselves: the build turns the first mention of the word or an alias in each section into a link, and resting the pointer on it shows the definition. Aliases of up to three letters, such as `RA`, have to match exactly.
 - Definitions do not appear in the sidebar or on the home page. Searches also find the articles that use the word.
 
+## Add a person
+
+Somebody is a definition too, in `src/content/docs/encyclopedia/`, with more in the frontmatter:
+
+```yaml
+person: { name: Κλαύδιος Πτολεμαῖος, language: grc, born: about 100, died: about 170 }
+template: splash
+```
+
+- `name` is their name in their own language, and `language` its code. Dates are written as they should be read: `about 100`, or `384 BC`.
+- The [People page](https://almageste.dev/people/) lists everybody who has a `person`, the earliest first, with the picture `src/pictures/encyclopedia/<name>.jpg`.
+- Every person opens on a WebGPU scene of their own, made from their work. It takes two files with the name of the page: `src/components/people/Ptolemy.astro`, with its colours and controls, and `src/demos/people/ptolemy.ts`, with the scene. `Stage.astro` and `stage.ts`, next to them, hold what the scenes share: the layout, the camera, the glow, the pause, and WebGL 2 where there is no WebGPU. A test checks that each person has both files.
+- For a name that means several people or things, such as Kepler, use the full name as the title, or every mention of the word becomes a link to the person.
+
 ## Search engines and social networks
 
 Every page gets its metadata from its frontmatter, with nothing else to fill in:
 
-- `src/routeData.ts` writes the title, the description and the tags that social networks read, and `src/lib/seo.ts` describes the page as [linked data](https://schema.org): dates, author, breadcrumbs and, for a definition, its term.
+- `src/routeData.ts` writes the title, the description and the tags that social networks read, and `src/lib/seo.ts` describes the page as [linked data](https://schema.org): dates, author, breadcrumbs and, for a definition, its term or its person.
 - `src/lib/card.ts` draws the picture shown with a link to the page, `/cards/my-article.jpg`. It shows the star chart, or `src/pictures/my-article.jpg` if there is one, 630 × 630 pixels.
 - The dates, in the sitemap and under each article, are those of its first and last commit. A page that is not committed yet has none.
 

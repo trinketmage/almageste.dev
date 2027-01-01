@@ -1,0 +1,53 @@
+---
+title: Ptolemy
+searchTitle: Who was Ptolemy? His astronomy, seen from Earth and Sun
+description: Astronomer, mathematician and geographer of Alexandria, whose model of the sky, with the Earth at its centre, was used for more than 1,200 years.
+aliases: [Claudius Ptolemy, Claudius Ptolemaeus]
+wikipedia: https://en.wikipedia.org/wiki/Ptolemy
+domains: [space]
+person: { name: Κλαύδιος Πτολεμαῖος, language: grc, born: about 100, died: about 170 }
+related: [encyclopedia/almagest, encyclopedia/epicycle, encyclopedia/equant]
+template: splash
+---
+
+import { Code } from '@astrojs/starlight/components';
+import Ptolemy from '../../../components/people/Ptolemy.astro';
+import { region } from '../../../lib/region';
+import source from '../../../lib/wanderers.ts?raw';
+
+<Ptolemy />
+
+## One sky, two centres
+
+Above, each planet leaves its path behind as a thread, which sinks as it ages. With the Earth standing still, this is the sky that Ptolemy had to explain. Every thread winds in loops, and at each loop the planet goes backwards among the stars.
+
+Now move the slider to the Sun. The loops open, and every thread becomes a plain coil. The planets have not changed what they do. Only one thing was taken away from each of them, the motion of the Earth:
+
+$$
+\text{what we see} = \text{planet} - \text{Earth}
+$$
+
+<Code code={region(source, 'seen')} lang="ts" title="Seen from the Earth, or from the Sun" />
+
+Ptolemy rebuilt the loops with two circles for each planet, a deferent and an epicycle. One of the two was the orbit of the Earth, and he met it five times, once in every planet.
+
+Choose Venus to see its loops alone. They draw a figure with five petals, which closes after eight years, because Venus goes around the Sun almost exactly thirteen times in eight of our years.
+
+The scene starts from where the planets are today. It uses their average motions, on circles, and not Ptolemy's own tables. Jupiter and Saturn are drawn closer than they are, to leave room for the others.
+
+## What he wrote
+
+- The *Almagest* works out where the Sun, the Moon and the planets will be, and lists 1,022 stars.
+- The *Geography*, in eight books, gives the places of the known world by latitude and longitude, and explains how to draw it on a flat map.[^mactutor]
+- The *Optics* studies reflection and refraction, and has the oldest surviving table of how light bends between air and water.[^wikipedia]
+- The *Harmonics* looks for the numbers behind musical scales.
+- The *Tetrabiblos* is about astrology. He saw it as the companion of the *Almagest*: one book says where the planets are, the other what they do to us.[^mactutor]
+
+## What we know of him
+
+Very little. He observed the sky from Alexandria between the years 127 and 141.[^mactutor] His first name, Claudius, suggests that he was a Roman citizen. Nobody knows where he was born, or exactly when.
+
+His honesty has been questioned too. Around 1600 Tycho Brahe noticed that the stars of the *Almagest* are all about one degree away from where they should be. He concluded that Ptolemy had taken them from Hipparchus and moved them, without saying so.[^mactutor] In 1977 Robert Newton put the charge in the title of a book, *The Crime of Claudius Ptolemy*. Then, in 2022, a few of the numbers of Hipparchus, lost until then, were read under the text of an old manuscript. They show that Ptolemy did not simply copy them: he had other sources too.[^wikipedia]
+
+[^mactutor]: J. J. O'Connor and E. F. Robertson, [Claudius Ptolemy](https://mathshistory.st-andrews.ac.uk/Biographies/Ptolemy/), MacTutor History of Mathematics Archive, University of St Andrews.
+[^wikipedia]: [Ptolemy](https://en.wikipedia.org/wiki/Ptolemy), Wikipedia.
