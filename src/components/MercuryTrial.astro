@@ -1,0 +1,162 @@
+---
+/** A court that looks up where Mercury was on the day something went wrong. */
+import { YEARS } from '../lib/retrograde';
+import { CHARGES } from '../lib/trial';
+---
+
+<mercury-trial class="not-content" data-pagefind-ignore>
+	<form>
+		<label>
+			<span>What happened</span>
+			<select name="charge" autocomplete="off">
+				{Object.entries(CHARGES).map(([key, [label]]) => <option value={key}>{label}</option>)}
+			</select>
+		</label>
+		<label>
+			<span>On what day</span>
+			<input type="date" name="day" min={`${YEARS[0]}-01-01`} max={`${YEARS[1]}-12-31`} autocomplete="off" required />
+		</label>
+	</form>
+	<div class="ruling" role="status">
+		<p class="verdict" data-out="verdict">The court is not in session</p>
+		<p data-out="reason">It needs JavaScript to look up where Mercury was.</p>
+	</div>
+	<dl>
+		<div><dt>Direction</dt><dd data-out="direction">–</dd></div>
+		<div><dt>Speed among the stars</dt><dd data-out="pace">–</dd></div>
+		<div><dt>Pulls on you like a car parked</dt><dd data-out="car">–</dd></div>
+		<div><dt data-out="when">Next retrograde</dt><dd data-out="dates">–</dd></div>
+	</dl>
+</mercury-trial>
+
+<script>
+	import { judge, type Charge } from '../lib/trial';
+
+	class MercuryTrial extends HTMLElement {
+		connectedCallback() {
+			const day = this.querySelector<HTMLInputElement>('[name=day]')!;
+			const charge = this.querySelector<HTMLSelectElement>('[name=charge]')!;
+			const now = new Date();
+			// The reader's own day, whatever the time is in Greenwich
+			const today = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate(), 12));
+			day.value = today.toISOString().slice(0, 10);
+
+			const rule = () => {
+				if (!day.value || !day.validity.valid) return; // while a date is being typed
+				const { back, ...ruling } = judge(charge.value as Charge, new Date(`${day.value}T12:00Z`), today);
+				for (const [key, text] of Object.entries({ ...ruling, when: back ? 'This retrograde' : 'Next retrograde' })) {
+					const out = this.querySelector(`[data-out=${key}]`);
+					if (out) out.textContent = text;
+				}
+				this.toggleAttribute('data-back', back);
+			};
+			this.querySelector('form')!.addEventListener('submit', (event) => event.preventDefault());
+			day.addEventListener('input', rule);
+			charge.addEventListener('input', rule);
+			rule();
+		}
+	}
+	customElements.define('mercury-trial', MercuryTrial);
+</script>
+
+<style>
+	mercury-trial {
+		display: block;
+		margin-block: 2rem;
+		border: 1px solid var(--sl-color-hairline-light);
+	}
+	form {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 0.75rem 1rem;
+		padding: 0.75rem;
+		border-block-end: 1px solid var(--sl-color-hairline-light);
+	}
+	label {
+		display: grid;
+		gap: 0.35rem;
+		min-width: 0;
+		font-size: 1rem;
+		line-height: 1.3;
+		color: var(--sl-color-gray-2);
+	}
+	select,
+	input {
+		box-sizing: border-box;
+		width: 100%;
+		min-width: 0;
+		min-height: 2.5rem;
+		padding: 0.35rem 0.75rem;
+		border: 0;
+		border-radius: 2px;
+		background: var(--sl-color-gray-5);
+		font-family: var(--sl-font-mono);
+		font-size: 0.875rem;
+		color: var(--sl-color-white);
+	}
+	select {
+		cursor: pointer;
+	}
+	:global([data-theme='dark']) input {
+		color-scheme: dark;
+	}
+	:is(select, input):hover {
+		background: var(--alm-control-hover);
+	}
+	:is(select, input):focus-visible {
+		outline: 2px solid var(--sl-color-accent);
+		outline-offset: 1px;
+	}
+	.ruling {
+		min-height: 9.5rem;
+		padding: 1.25rem 0.75rem 1.1rem;
+		text-align: center;
+		text-wrap: balance;
+	}
+	.verdict {
+		margin: 0;
+		font-size: clamp(2.25rem, 1.5rem + 3vw, 3.25rem);
+		line-height: 1.05;
+		letter-spacing: -0.02em;
+		color: var(--sl-color-white);
+	}
+	[data-back] .verdict {
+		color: var(--sl-color-text-accent);
+	}
+	.ruling p:last-child {
+		max-width: 34rem;
+		margin: 0.6rem auto 0;
+		line-height: 1.4;
+	}
+	dl {
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
+		margin: 0;
+		border-block-start: 1px solid var(--sl-color-hairline-light);
+	}
+	dl div {
+		padding: 0.5rem 0.75rem;
+	}
+	dl div:nth-child(even) {
+		border-inline-start: 1px solid var(--sl-color-hairline-light);
+	}
+	dl div:nth-child(n + 3) {
+		border-block-start: 1px solid var(--sl-color-hairline-light);
+	}
+	dt {
+		font-size: 1rem;
+		line-height: 1.3;
+		color: var(--sl-color-gray-2);
+	}
+	dd {
+		margin: 0.15rem 0 0;
+		font-family: var(--sl-font-mono);
+		font-size: 0.875rem;
+		color: var(--sl-color-white);
+	}
+	@media (max-width: 30rem) {
+		form {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>
