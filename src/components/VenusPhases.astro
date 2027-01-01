@@ -1,0 +1,79 @@
+---
+/** Venus on the same six days in two models, drawn at build time: no script, no canvas. */
+import { lit, PTOLEMY, venus } from '../lib/phases';
+
+const DAYS = [15, 62, 104, 134, 152, 166].map((degrees) => (degrees * Math.PI) / 180); // around the Sun, from behind it
+const LARGEST = 25;
+const GAP = 13;
+const ROW = 84;
+
+const distance = (angle: number) => Math.hypot(...venus(angle, 1));
+const radii = DAYS.map((angle) => (LARGEST * distance(DAYS.at(-1)!)) / distance(angle));
+const places = radii.map((r, i) => radii.slice(0, i).reduce((x, before) => x + 2 * before + GAP, 0) + r);
+const width = places.at(-1)! + LARGEST;
+
+/** The lit side is on the right: half the rim, then the line between day and night */
+const day = (share: number, r: number) => `M0 ${-r}A${r} ${r} 0 0 1 0 ${r}A${Math.abs(2 * share - 1) * r} ${r} 0 0 ${share > 0.5 ? 1 : 0} 0 ${-r}Z`;
+const rows = [
+	{ name: 'Around the Earth, nearer than the Sun', scale: PTOLEMY },
+	{ name: 'Around the Sun', scale: 1 },
+].map(({ name, scale }) => ({ name, discs: DAYS.map((angle, i) => ({ x: places[i], r: radii[i], share: lit(venus(angle, scale)) })) }));
+const percent = (share: number) => `${Math.round(share * 100)}%`;
+---
+
+<figure class="not-content">
+	<svg viewBox={`-6 0 ${(width + 12).toFixed(1)} ${2 * ROW + 6}`} role="img" aria-label={rows.map(({ name, discs }) => `${name}: Venus is lit by ${discs.map(({ share }) => percent(share)).join(', ')}.`).join(' ')}>
+		{rows.map(({ name, discs }, i) => (
+			<g transform={`translate(0 ${i * (ROW + 6)})`}>
+				<text class="name" x={width / 2} y="10">{name}</text>
+				{discs.map(({ x, r, share }) => (
+					<g transform={`translate(${x.toFixed(2)} 43)`}>
+						<circle {r} />
+						<path d={day(share, r)} />
+						<text y="37">{percent(share)}</text>
+					</g>
+				))}
+			</g>
+		))}
+	</svg>
+	<figcaption><slot /></figcaption>
+</figure>
+
+<style>
+	figure {
+		margin: 2rem 0;
+	}
+	svg {
+		display: block;
+		width: min(100%, 34rem);
+		height: auto;
+		margin-inline: auto;
+	}
+	/* Day is bright and night is dark in both themes */
+	circle {
+		fill: #2b3a5c;
+		stroke: #2b3a5c;
+		stroke-width: 0.8;
+	}
+	path {
+		fill: #f8ebc8;
+	}
+	text {
+		font-family: var(--sl-font-mono);
+		font-size: 6.5px;
+		text-anchor: middle;
+		fill: var(--sl-color-gray-2);
+	}
+	.name {
+		font-family: var(--sl-font);
+		font-style: italic;
+		font-size: 10px;
+		fill: var(--sl-color-white);
+	}
+	figcaption {
+		margin-top: 1rem;
+		text-align: center;
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-3);
+	}
+</style>
