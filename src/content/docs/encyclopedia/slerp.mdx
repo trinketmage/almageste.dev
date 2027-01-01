@@ -1,11 +1,16 @@
 ---
 title: Slerp
+searchTitle: 'Slerp: spherical linear interpolation, formula and code'
 description: Spherical linear interpolation, a way to go from one orientation to another along the shortest arc at a constant speed.
 aliases: [spherical linear interpolation]
 wikipedia: https://en.wikipedia.org/wiki/Spherical_linear_interpolation
 domains: [core, aesthetics]
 related: [quaternions, encyclopedia/quaternion, encyclopedia/great-circle]
 ---
+
+import { Code } from '@astrojs/starlight/components';
+import { region } from '../../../lib/region';
+import source from '../../../lib/attitude.ts?raw';
 
 Slerp takes two quaternions of length 1 and a number $t$ from 0 to 1, and returns the orientation that is a fraction $t$ of the way between them:
 
@@ -15,6 +20,10 @@ $$
 $$
 
 If $q_0\cdot q_1$ is negative, change the sign of one of them first. The orientation stays the same, and the turn goes the short way round.
+
+<Code code={region(source, 'slerp')} lang="ts" title="Slerp" />
+
+The quaternions are written $w, x, y, z$. When the angle is close to zero the formula would divide by zero, so the function returns the first one.
 
 ## Why not a straight line
 

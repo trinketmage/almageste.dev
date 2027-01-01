@@ -1,5 +1,6 @@
 ---
 title: Great circle
+searchTitle: 'Great circle: definition, distance formula and code'
 description: The largest circle that fits on a sphere, cut by a plane through its centre. The shortest path between two points on the sphere follows one.
 aliases: [orthodrome]
 wikipedia: https://en.wikipedia.org/wiki/Great_circle
@@ -7,7 +8,20 @@ domains: [core, space]
 related: [quaternions, encyclopedia/slerp]
 ---
 
+import { Code } from '@astrojs/starlight/components';
+import { alongParallel, distance } from '../../../lib/globe';
+import { region } from '../../../lib/region';
+import source from '../../../lib/globe.ts?raw';
+
+export const paris = [48.8566, 2.3522];
+export const vancouver = [49.2827, -123.1207];
+export const km = (value) => `${(Math.round(value / 10) * 10).toLocaleString('en-GB')} km`;
+
 The equator is a great circle, and every meridian is half of one. The other circles of latitude are smaller, which is why the shortest flight between two cities on the same latitude does not follow it.
+
+Paris and Vancouver are both close to latitude 49° north. Following that latitude, the journey is {km(alongParallel(paris, vancouver))} long. The great circle takes {km(distance(paris, vancouver))}. It climbs to 68° north and crosses Greenland.
+
+## Distance between two points
 
 If $\mathbf{a}$ and $\mathbf{b}$ are vectors of length 1 pointing at two places on the sphere, the angle $\sigma$ between them is given by
 
@@ -15,6 +29,21 @@ $$
 \cos\sigma = \mathbf{a}\cdot\mathbf{b}
 $$
 
-Multiply the angle, in radians, by the radius of the sphere to get the distance. In the sky the angle itself is the distance: Vega and Capella are 93.3° apart.
+Multiply the angle, in radians, by the radius of the sphere to get the distance. For two places on the Earth, with latitudes $\varphi_1$ and $\varphi_2$ and a difference in longitude $\Delta\lambda$, the same formula reads
+
+$$
+\begin{aligned}
+\cos\sigma ={} & \sin\varphi_1\sin\varphi_2 \\
+& + \cos\varphi_1\cos\varphi_2\cos\Delta\lambda
+\end{aligned}
+$$
+
+When the places are close together the cosine is almost 1, and a computer loses digits. The code therefore uses the cross product as well, which is accurate at every distance:
+
+<Code code={region(source, 'distance')} lang="ts" title="Great-circle distance" />
+
+The Earth is slightly flattened, so the result for a sphere can be wrong by about 0.5%.
+
+In the sky the angle itself is the distance: Vega and Capella are 93.3° apart.
 
 Turning about a single axis at right angles to $\mathbf{a}$ and $\mathbf{b}$ carries one to the other along the great circle.

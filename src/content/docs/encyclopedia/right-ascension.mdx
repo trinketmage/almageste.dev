@@ -1,5 +1,6 @@
 ---
 title: Right ascension
+searchTitle: 'Right ascension: definition, and hours to degrees'
 description: The longitude of the sky, measured eastwards along the celestial equator from the point where the Sun crosses it at the March equinox.
 aliases: [RA]
 wikipedia: https://en.wikipedia.org/wiki/Right_ascension
@@ -9,7 +10,23 @@ related: [quaternions, encyclopedia/declination]
 
 Right ascension, written $\alpha$, and declination together give the position of a star, as longitude and latitude give the position of a town.
 
-It is usually counted in hours, because the sky appears to turn once in about a day: 24 hours make a full circle, so 1 hour is 15°. Vega is at 18.6 hours, which is 279.2°.
+## From hours to degrees
+
+It is usually counted in hours, because the sky appears to turn once in about a day: 24 hours make a full circle, so 1 hour is 15°. To convert $h$ hours, $m$ minutes and $s$ seconds into degrees:
+
+$$
+\alpha = 15\left(h + \frac{m}{60} + \frac{s}{3600}\right)
+$$
+
+Vega is at 18h 36m 56s, which is 279.23°. To go back, divide the degrees by 15.
+
+These minutes are not the arcminutes used for declination. One minute of right ascension is 15 arcminutes, a quarter of a degree. On the sky it is that wide only at the celestial equator. Closer to the poles it covers less, in proportion to the cosine of the declination.
+
+## When a star is highest
+
+A star stands at its highest when the local *sidereal time*, the time told by the stars, equals its right ascension. A sidereal day is about 4 minutes shorter than a day by the Sun, so every star is highest 4 minutes earlier each night. Betelgeuse, at 5.9 hours, is highest around midnight in late December. In late June it is up with the Sun.
+
+## The starting point moves
 
 At the celestial poles every right ascension meets in one point, as all longitudes do at the poles of the Earth.
 
