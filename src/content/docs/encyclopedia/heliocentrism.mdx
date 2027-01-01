@@ -1,0 +1,67 @@
+---
+title: Heliocentrism
+searchTitle: What is heliocentrism? The idea, and how it was proved
+description: The idea that the Earth and the other planets go around the Sun. It replaced the older one, geocentrism, in which everything goes around the Earth.
+aliases: [heliocentric, heliocentric model, Copernican system, geocentrism, geocentric, geocentric model]
+wikipedia: https://en.wikipedia.org/wiki/Heliocentrism
+domains: [space]
+related: [encyclopedia/ptolemy, encyclopedia/epicycle, encyclopedia/almagest, mercury-retrograde]
+---
+
+import { Code } from '@astrojs/starlight/components';
+import VenusPhases from '../../../components/VenusPhases.astro';
+import { coin } from '../../../lib/phases';
+import { region } from '../../../lib/region';
+import source from '../../../lib/phases.ts?raw';
+
+The word comes from *helios*, the Sun in Greek. Its opposite, **geocentrism**, has the Earth at the centre, as in the *Almagest* of Ptolemy.
+
+## An old idea
+
+Aristarchus of Samos already had it in the third century BC. His book is lost, and we know of it mostly from a few lines by Archimedes.[^aristarchus] If the Earth travels, the stars should seem to shift a little during the year, and nobody saw them do it. But Aristarchus put the stars so far away that, beside their distance, the whole orbit of the Earth is no more than a point.
+
+Hardly anybody followed him. The idea came back in 1543, when Copernicus published a complete astronomy with the Sun at the centre.[^copernicus]
+
+## Why it was hard to prove
+
+Now and then a planet goes backwards across the sky. With the Sun at the centre the reason is simple: we are overtaking it, or it is overtaking us. This looks like a proof, but it is not one. What we see of a planet mixes two motions, its own and ours:
+
+$$
+\text{what we see} = \text{planet} - \text{Earth}
+$$
+
+Ptolemy gave both of them to the planet, as a deferent and an epicycle, and his Earth could stand still. The slider on [his page](/encyclopedia/ptolemy/) goes from one view to the other.
+
+Copernicus did explain more with less. One motion, ours, made the loops of every planet. And the planets fell into an order: the further from the Sun, the longer the year.[^copernicus] It was a good argument, but not a proof either. In 1588 Tycho Brahe published a third arrangement, where the planets go around the Sun and the Sun goes around the Earth.[^tycho] Seen from the Earth, everything is then exactly where Copernicus puts it.[^newton]
+
+## What Venus showed
+
+<VenusPhases>Venus on the same six days in the two models, with the part of it that the Sun lights. Its direction in the sky and its changes of size are the same in both.</VenusPhases>
+
+In Ptolemy's arrangement Venus stays between us and the Sun. It is in the right direction, but at the wrong distance, and nobody could measure that. What gives it away is the light. If Venus is always nearer than the Sun, it mostly turns its night side to us, and we never see even half of it lit. If it goes around the Sun, it also passes behind it, and there it is small and almost full.
+
+At the end of 1610 Galileo followed it with a telescope and saw the full set of phases.[^venus] That ruled out Ptolemy's arrangement. It did not rule out Tycho's, where Venus goes around the Sun too.
+
+<Code code={region(source, 'phases')} lang="ts" title="The same direction, another light" />
+
+## What settled it
+
+- **Gravity.** In his *Principia*, published in 1687, Newton explained what holds the planets on their orbits. They and the Sun go around their common centre of gravity, which is inside the Sun or very near it.[^newton] The Earth is far too light to lead the Sun around.
+- **The light of the stars.** In January 1729 the Royal Society heard what James Bradley had found. Every star he followed moved a little during the year, because the Earth moves while the light arrives.[^bradley] The shift is 20.5 seconds of arc,[^aberration] the width of a two-centimetre coin seen from {Math.round(coin(20.5) / 10) * 10} metres.
+- **The distance of a star.** In 1838 Friedrich Bessel measured the shift that was missing since Aristarchus, for the star 61 Cygni. He found 0.314 seconds of arc:[^bessel] the same coin, seen from {Math.round(coin(0.314) / 1000)} kilometres.
+
+## The Sun is not the centre either
+
+Heliocentrism is right about the planets, and no further. The Sun moves a little too, as Newton knew, and it is one star among many others. Astronomy today has no centre of the universe.[^wikipedia]
+
+So astronomers put the centre where it is useful. To send a probe to Mars, that is the Sun. To point a telescope, it is still the Earth, and right ascension and declination are measured from there.
+
+[^aristarchus]: J. J. O'Connor and E. F. Robertson, [Aristarchus of Samos](https://mathshistory.st-andrews.ac.uk/Biographies/Aristarchus/), MacTutor History of Mathematics Archive, University of St Andrews.
+[^copernicus]: Sheila Rabin, [Nicolaus Copernicus](https://plato.stanford.edu/entries/copernicus/), Stanford Encyclopedia of Philosophy.
+[^tycho]: [Tychonic system](https://en.wikipedia.org/wiki/Tychonic_system), Wikipedia.
+[^newton]: George Smith, [Newton's Philosophiae Naturalis Principia Mathematica](https://plato.stanford.edu/entries/newton-principia/), Stanford Encyclopedia of Philosophy.
+[^venus]: [Phases of Venus](https://en.wikipedia.org/wiki/Phases_of_Venus), Wikipedia.
+[^bradley]: J. J. O'Connor and E. F. Robertson, [James Bradley](https://mathshistory.st-andrews.ac.uk/Biographies/Bradley/), MacTutor History of Mathematics Archive, University of St Andrews.
+[^aberration]: [Aberration](https://en.wikipedia.org/wiki/Aberration_(astronomy)), Wikipedia.
+[^bessel]: J. J. O'Connor and E. F. Robertson, [Friedrich Wilhelm Bessel](https://mathshistory.st-andrews.ac.uk/Biographies/Bessel/), MacTutor History of Mathematics Archive, University of St Andrews.
+[^wikipedia]: [Heliocentrism](https://en.wikipedia.org/wiki/Heliocentrism), Wikipedia.
