@@ -1,7 +1,9 @@
 ---
 /** Opens the page of a person: their name over a scene of their own, as wide as the window. The slot holds its controls. */
 import '@fontsource-variable/eb-garamond/wght-italic.css';
+import { Image } from 'astro:assets';
 import { lifespan } from '../../lib/people';
+import { picture } from '../../lib/pictures';
 
 interface Props {
 	/** What the scene shows, for who cannot see it */
@@ -14,12 +16,15 @@ const { t, starlightRoute } = Astro.locals;
 const { entry, locale } = starlightRoute;
 const { title, description, wikipedia, person } = entry.data;
 if (!person) throw new Error(`${entry.id} has a scene for a person, but no "person" in its frontmatter`);
+const still = picture(entry.id);
 const home = `/${locale ? `${locale}/` : ''}`;
 ---
 
 <section class="stage not-content">
 	<div class="view" data-pagefind-ignore>
 		<canvas role="img" aria-label={label}></canvas>
+		{/* Hidden and lazy: only loaded where the scene cannot run */}
+		{still && <Image src={still} alt={label} loading="lazy" class="picture" data-picture hidden />}
 		{names.map((name) => <span class="label" data-label={name} aria-hidden="true" hidden>{name}</span>)}
 	</div>
 	<div class="words">
@@ -94,6 +99,23 @@ const home = `/${locale ? `${locale}/` : ''}`;
 	}
 	canvas:active {
 		cursor: grabbing;
+	}
+	.picture {
+		position: absolute;
+		top: calc(var(--middle-y) * 100%);
+		left: calc(var(--middle-x) * 100%);
+		width: auto;
+		max-width: none;
+		height: 100%;
+		aspect-ratio: 1;
+		translate: -50% -50%;
+		/* It ends in the night around it, not at an edge */
+		mask-image: radial-gradient(closest-side, #000 55%, transparent);
+	}
+	/* A picture has nothing to control */
+	:global([data-still-picture]) canvas,
+	:global([data-still-picture]) .controls > :global(:not(.status)) {
+		display: none;
 	}
 	.label {
 		position: absolute;

@@ -6,6 +6,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const SLOW = 1 / 40; // seconds a frame: above this the picture gets coarser
 const COARSEST = 0.75;
+const HOPELESS = 1 / 4; // seconds a frame: above this the scene stops, or the page would stop answering
 const TALL = 1500; // pixels: a smaller picture glows less, or its glow would fill it
 
 interface Options {
@@ -68,11 +69,22 @@ export async function openStage(host: HTMLElement, { camera: place, radius, glow
 		resize();
 	}
 
+	// No number of pixels is low enough for some: they get a still scene, and the button to play it all the same
+	let hopeless = 0;
+	let asked = false;
+	function rest(seconds: number) {
+		hopeless = seconds > HOPELESS ? hopeless + 1 : 0;
+		if (hopeless >= 3 && playing && !asked) play(false);
+	}
+
 	function draw(time: number) {
 		queued = 0;
 		const running = previous > 0;
-		const seconds = running ? Math.min(0.1, Math.max(0, time - previous) / 1000) : 1 / 60;
+		const passed = running ? Math.max(0, time - previous) / 1000 : 1 / 60;
+		if (running) rest(passed);
 		const moving = playing && onScreen;
+		// What moves by itself never jumps; what only settles may, or it would take a slow computer too long
+		const seconds = Math.min(moving ? 0.1 : 1, passed);
 		awake = Math.max(0, awake - seconds);
 		controls.autoRotate = moving;
 		controls.update(seconds);
@@ -118,7 +130,14 @@ export async function openStage(host: HTMLElement, { camera: place, radius, glow
 	}
 
 	const events = new AbortController();
-	player.addEventListener('click', () => play(!playing), { signal: events.signal });
+	player.addEventListener(
+		'click',
+		() => {
+			asked = true;
+			play(!playing);
+		},
+		{ signal: events.signal }
+	);
 	controls.addEventListener('change', invalidate);
 	const watcher = new IntersectionObserver(([entry]) => {
 		onScreen = entry.isIntersecting;

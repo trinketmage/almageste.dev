@@ -66,7 +66,7 @@ template: splash
 
 - `name` is their name in their own language, and `language` its code. Dates are written as they should be read: `about 100`, or `384 BC`.
 - The [People page](https://almageste.dev/people/) lists everybody who has a `person`, the earliest first, with the picture `src/pictures/encyclopedia/<name>.jpg`.
-- Every person opens on a WebGPU scene of their own, made from their work. It takes two files with the name of the page: `src/components/people/Ptolemy.astro`, with its colours and controls, and `src/demos/people/ptolemy.ts`, with the scene. `Stage.astro` and `stage.ts`, next to them, hold what the scenes share: the layout, the camera, the glow, the pause, and WebGL 2 where there is no WebGPU. A test checks that each person has both files.
+- Every person opens on a WebGPU scene of their own, made from their work. It takes two files with the name of the page: `src/components/people/Ptolemy.astro`, with its colours and controls, and `src/demos/people/ptolemy.ts`, with the scene. `Stage.astro` and `stage.ts`, next to them, hold what the scenes share: the layout, the camera, the glow, the pause, and WebGL 2 where there is no WebGPU. Where there is no graphics card at all, as on the computers of Google that read and measure pages, the picture of the person takes the place of the scene. A test checks that each person has both files.
 - For a name that means several people or things, such as Kepler, use the full name as the title, or every mention of the word becomes a link to the person.
 
 ## Search engines and social networks
