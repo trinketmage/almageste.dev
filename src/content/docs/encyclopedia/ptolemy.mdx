@@ -11,9 +11,12 @@ template: splash
 ---
 
 import { Code } from '@astrojs/starlight/components';
+import Engraving from '../../../components/Engraving.astro';
 import Ptolemy from '../../../components/people/Ptolemy.astro';
 import { region } from '../../../lib/region';
 import source from '../../../lib/wanderers.ts?raw';
+import ferguson from '../../../pictures/engravings/ferguson-venus-mercury.jpg';
+import kepler from '../../../pictures/engravings/kepler-mars-1609.jpg';
 
 <Ptolemy />
 
@@ -35,6 +38,28 @@ Choose Venus to see its loops alone. They draw a figure with five petals, which 
 
 The scene starts from where the planets are today. It uses their average motions, on circles, and not Ptolemy's own tables. Jupiter and Saturn are drawn closer than they are, to leave room for the others.
 
+## The same loops on paper
+
+People drew these paths long before there were screens. To compare them with the scene, choose the planet, then drag the scene downwards until you see it from straight above.
+
+**Mars** is the planet that Johannes Kepler drew in 1609:
+
+<Engraving src={kepler} alt="A circle with the signs of the zodiac around it. Inside, one line winds around the Earth many times and makes eight small loops near the centre.">
+	Mars around the Earth, at the point *a*, from 1580 to 1596. Kepler, *Astronomia nova*, 1609, [page 4](https://archive.org/details/Astronomianovaa00Kepl/page/n47). Smithsonian Libraries.
+</Engraving>
+
+This is how Mars moves, he wrote next to it, “if it is true that the Earth stands still, as Ptolemy and Brahe would have it”. He compared the shape to a pretzel. Then he added that Copernicus, by giving the Earth its yearly motion, “strips all the planets entirely of these very tangled spirals”.[^kepler] The slider does the same.
+
+There is one difference. Kepler's loops are not all at the same distance from the Earth, and those of the scene are, because it moves every planet on a circle. The real orbit of Mars is an ellipse, as Kepler showed later in the same book.
+
+**Venus** is the thick line in this drawing by James Ferguson, with its five petals. The thin line is Mercury, of which the scene shows only one year:
+
+<Engraving src={ferguson} alt="The Earth in the middle of a circle divided into degrees. A thick line makes five large loops around it, and a thin line 23 smaller ones. A dotted circle with the names of the months is the path of the Sun.">
+	Venus during eight years, Mercury during seven, and the Sun on the dotted circle. Ferguson, *Astronomy Explained upon Sir Isaac Newton's Principles*, 1756, in [a copy from 1770](https://archive.org/details/b30501349/page/n85). Wellcome Collection.
+</Engraving>
+
+Ferguson did not calculate these curves. He had built an orrery. He took the Sun, Mercury and Venus off it, put pencils in their places, held a sheet of pasteboard against the points and turned the handle.[^ferguson] The centre of the sheet stayed with the Earth all the way around the Sun, so the machine made the subtraction above by itself.
+
 ## What he wrote
 
 - The *Almagest* works out where the Sun, the Moon and the planets will be, and lists 1,022 stars.
@@ -49,5 +74,7 @@ Very little. He observed the sky from Alexandria between the years 127 and 141.[
 
 His honesty has been questioned too. Around 1600 Tycho Brahe noticed that the stars of the *Almagest* are all about one degree away from where they should be. He concluded that Ptolemy had taken them from Hipparchus and moved them, without saying so.[^mactutor] In 1977 Robert Newton put the charge in the title of a book, *The Crime of Claudius Ptolemy*. Then, in 2022, a few of the numbers of Hipparchus, lost until then, were read under the text of an old manuscript. They show that Ptolemy did not simply copy them: he had other sources too.[^wikipedia]
 
+[^kepler]: Johannes Kepler, [Astronomia nova](https://archive.org/details/Astronomianovaa00Kepl/page/n46), 1609, pages 3 and 4, translated from the Latin for this page. His pretzel is a *panis quadragesimalis*, a bread for Lent.
+[^ferguson]: James Ferguson, [Astronomy Explained upon Sir Isaac Newton's Principles](https://archive.org/details/gpl_1798141/page/n72), 1756, section 138. He had the idea from the drawings of single planets by Cassini.
 [^mactutor]: J. J. O'Connor and E. F. Robertson, [Claudius Ptolemy](https://mathshistory.st-andrews.ac.uk/Biographies/Ptolemy/), MacTutor History of Mathematics Archive, University of St Andrews.
 [^wikipedia]: [Ptolemy](https://en.wikipedia.org/wiki/Ptolemy), Wikipedia.
