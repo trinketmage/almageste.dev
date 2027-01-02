@@ -129,13 +129,14 @@ mobile-starlight-toc {
 	text-underline-offset: 0.2em;
 }
 
-/* Words with a definition: quieter than the links an author chose */
-.sl-markdown-content a.word:not(:where(.not-content *)) {
+/* Words with a definition: quieter than the links an author chose. In captions too, which are not-content */
+.sl-markdown-content a.word {
 	color: inherit;
 	text-decoration: underline dotted var(--sl-color-text-accent) 2px;
+	text-underline-offset: 0.2em;
 }
 
-.sl-markdown-content a.word:not(:where(.not-content *)):hover {
+.sl-markdown-content a.word:hover {
 	color: var(--sl-color-text-accent);
 }
 
