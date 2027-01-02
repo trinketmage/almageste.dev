@@ -50,22 +50,19 @@ with $n$ the fragments from one collision and $L$ the years they stay up.
 
 That time depends on height, because the air thins out quickly. NASA gives several years below 600 km, centuries at 800 km, and 1,000 years or more above 1,000 km.[^nasa] The table starts with 3,000 satellites at each height and averages 100 runs.
 
+<div class="compact">
 <table>
 	<thead>
-		<tr><th>Height</th><th>Fragments stay</th><th>Critical number</th><th>Collisions in 200 years</th><th>Fragments over 10 cm at the end</th></tr>
+		<tr><th>Height</th>{heights.map(({ height }) => <th>{height.toLocaleString('en-GB')} km</th>)}</tr>
 	</thead>
 	<tbody>
-		{heights.map(({ height, collisions, fragments }) => (
-			<tr>
-				<td>{height.toLocaleString('en-GB')} km</td>
-				<td>{LIFETIME[height].toLocaleString('en-GB')} years</td>
-				<td>{round(critical(height))}</td>
-				<td>{round(collisions)}</td>
-				<td>{round(fragments)}</td>
-			</tr>
-		))}
+		<tr><td>Fragments stay</td>{heights.map(({ height }) => <td>{LIFETIME[height].toLocaleString('en-GB')} years</td>)}</tr>
+		<tr><td>Critical number</td>{heights.map(({ height }) => <td>{round(critical(height))}</td>)}</tr>
+		<tr><td>Collisions in 200 years</td>{heights.map(({ collisions }) => <td>{round(collisions)}</td>)}</tr>
+		<tr><td>Fragments over 10 cm at the end</td>{heights.map(({ fragments }) => <td>{round(fragments)}</td>)}</tr>
 	</tbody>
 </table>
+</div>
 
 The chain is slow. Kessler himself wrote that he never meant a cascade over days or months.[^kessler09]
 
