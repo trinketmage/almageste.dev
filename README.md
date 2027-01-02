@@ -66,7 +66,7 @@ template: splash
 
 - `name` is their name in their own language, and `language` its code. Dates are written as they should be read: `about 100`, or `384 BC`.
 - The [People page](https://almageste.dev/people/) lists everybody who has a `person`, the earliest first, with the picture `src/pictures/encyclopedia/<name>.jpg`.
-- Every person opens on a WebGPU scene of their own, made from their work. It takes two files with the name of the page: `src/components/people/Ptolemy.astro`, with its colours and controls, and `src/demos/people/ptolemy.ts`, with the scene. `Stage.astro` and `stage.ts`, next to them, hold what the scenes share: the layout, the camera, the glow, the pause, and WebGL 2 where there is no WebGPU. A test checks that each person has both files.
+- Every person opens on a WebGPU scene of their own, made from their work. It takes two files with the name of the page: `src/components/people/Ptolemy.astro`, with its colours and controls, and `src/demos/people/ptolemy.ts`, with the scene. `Stage.astro` and `stage.ts`, next to them, hold what the scenes share: the layout, the camera, the glow, the pause, and WebGL 2 where there is no WebGPU. Where there is no graphics card at all, as on the computers of Google that read and measure pages, the picture of the person takes the place of the scene. A test checks that each person has both files.
 - For a name that means several people or things, such as Kepler, use the full name as the title, or every mention of the word becomes a link to the person.
 
 ## Search engines and social networks
@@ -98,3 +98,5 @@ The coastlines in Stuck on Earth and in Latitude or longitude first? come from [
 The model on the Orrery page is [The Orrery](https://sketchfab.com/3d-models/the-orrery-3f9ba062d53c43a8b019b5d0ad063c81) by Amatsukast, under [CC BY-NC-SA 4.0](public/licenses/orrery.txt): it may only be used while the site is not commercial. Its picture, `src/pictures/encyclopedia/orrery.jpg`, comes under the same licence. The motions of the planets come from [JPL's approximate elements](https://ssd.jpl.nasa.gov/planets/approx_pos.html).
 
 The picture of the Almagest page, `src/pictures/encyclopedia/almagest.jpg`, is a detail of a ninth-century manuscript, [Grec 2389, folio 54r](https://essentiels.bnf.fr/fr/image/7f14dd9c-40d8-4277-8579-80ee346d45b6-almageste-ptolemee). Source: Bibliothèque nationale de France. Its [terms](https://www.bnf.fr/fr/reproduction-des-documents) make it free to use, with the source named, while the site is not commercial.
+
+The two drawings on Ptolemy's page, in `src/pictures/engravings/`, are in the public domain. Kepler's Mars comes from a copy of [Astronomia nova](https://archive.org/details/Astronomianovaa00Kepl/page/n47) (1609) at the Smithsonian Libraries, and Ferguson's Venus and Mercury from a copy of [Astronomy Explained](https://archive.org/details/b30501349/page/n85) (1770) in the [Wellcome Collection](https://wellcomecollection.org).
