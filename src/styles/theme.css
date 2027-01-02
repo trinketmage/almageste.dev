@@ -111,6 +111,18 @@ mobile-starlight-toc {
 	color: var(--sl-color-white);
 }
 
+/* As visible as the field of the encyclopedia */
+@media (min-width: 50rem) {
+	site-search button[data-open-modal]:not(:hover) {
+		border-color: var(--sl-color-gray-4);
+	}
+}
+
+/* Quieter than the links of the page */
+.social-icons a:not(:hover) {
+	color: var(--sl-color-gray-2);
+}
+
 .sl-markdown-content {
 	font-size: var(--sl-text-body);
 }
