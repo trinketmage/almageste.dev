@@ -6,10 +6,17 @@ export function another(words: Link[], avoid: (string | null)[], random = Math.r
 	return others[Math.floor(random() * others.length)];
 }
 
-/** Puts a new word in a RandomWord.astro: not the one it shows, nor the page being read. */
+/**
+ * Puts a new word in a RandomWord.astro: not the one it shows, nor the page being read.
+ * The link is made here, with its address: an empty one in the page would be a dead end for search engines.
+ */
 export function propose(proposal: HTMLElement): void {
-	const link = proposal.querySelector('a')!;
-	const word = another(JSON.parse(proposal.dataset.words!), [link.getAttribute('href'), location.pathname]);
-	if (word) [link.textContent, link.href] = word;
-	proposal.hidden = !link.href;
+	const shown = proposal.querySelector('a');
+	const word = another(JSON.parse(proposal.dataset.words!), [shown?.getAttribute('href') ?? null, location.pathname]);
+	if (word) {
+		const link = shown ?? document.createElement('a');
+		[link.textContent, link.href] = word;
+		if (!shown) proposal.append(' ', link);
+	}
+	proposal.hidden = !word && !shown;
 }
